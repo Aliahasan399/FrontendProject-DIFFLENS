@@ -1,0 +1,171 @@
+﻿/* ==========================================================================
+   DiffLens design tokens
+   Two themes: dark (default, graphite) and light. All colors are semantic.
+   ========================================================================== */
+
+:root {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-pill: 999px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  --sidebar-width: 236px;
+  --sidebar-collapsed: 64px;
+  --topbar-height: 56px;
+  --content-max: 1440px;
+
+  --text-xs: 11px;
+  --text-sm: 12.5px;
+  --text-base: 14px;
+  --text-md: 15px;
+  --text-lg: 18px;
+  --text-xl: 22px;
+  --text-2xl: 28px;
+  --text-3xl: 34px;
+
+  --code-size: 13px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-fast: 120ms;
+  --dur-normal: 200ms;
+  --dur-slow: 320ms;
+}
+
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #0b0e14;
+  --bg-elevated: #10141c;
+  --surface: #151b25;
+  --surface-2: #1a212d;
+  --surface-3: #212a38;
+  --surface-hover: #1e2633;
+
+  --border: #232c3b;
+  --border-strong: #334052;
+  --border-subtle: #1a2230;
+
+  --text: #e8edf4;
+  --text-secondary: #9aa7b8;
+  --text-tertiary: #6b7688;
+  --text-inverse: #0b0e14;
+
+  --accent: #34d399;
+  --accent-strong: #10b981;
+  --accent-soft: rgba(52, 211, 153, 0.12);
+  --accent-border: rgba(52, 211, 153, 0.35);
+  --accent-contrast: #04211a;
+
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.12);
+  --danger-border: rgba(248, 113, 113, 0.35);
+
+  --warning: #fbbf24;
+  --warning-soft: rgba(251, 191, 36, 0.12);
+  --warning-border: rgba(251, 191, 36, 0.32);
+
+  --info: #60a5fa;
+  --info-soft: rgba(96, 165, 250, 0.12);
+  --info-border: rgba(96, 165, 250, 0.32);
+
+  --success: #34d399;
+  --success-soft: rgba(52, 211, 153, 0.12);
+
+  --sev-blocker: #f87171;
+  --sev-high: #fb923c;
+  --sev-medium: #fbbf24;
+  --sev-low: #60a5fa;
+  --sev-info: #94a3b8;
+
+  --diff-add-bg: rgba(46, 160, 67, 0.16);
+  --diff-add-bg-strong: rgba(46, 160, 67, 0.28);
+  --diff-add-text: #7ee2a8;
+  --diff-del-bg: rgba(248, 81, 73, 0.14);
+  --diff-del-bg-strong: rgba(248, 81, 73, 0.26);
+  --diff-del-text: #ffa198;
+  --diff-hunk-bg: rgba(96, 165, 250, 0.08);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.45);
+
+  --code-bg: #0d1219;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --bg: #f6f7f9;
+  --bg-elevated: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f0f2f5;
+  --surface-3: #e6e9ee;
+  --surface-hover: #eceff3;
+
+  --border: #dde2e9;
+  --border-strong: #c3cad5;
+  --border-subtle: #e8ecf1;
+
+  --text: #141a23;
+  --text-secondary: #55606f;
+  --text-tertiary: #7d8797;
+  --text-inverse: #ffffff;
+
+  --accent: #059669;
+  --accent-strong: #047857;
+  --accent-soft: rgba(5, 150, 105, 0.09);
+  --accent-border: rgba(5, 150, 105, 0.3);
+  --accent-contrast: #ffffff;
+
+  --danger: #dc2626;
+  --danger-soft: rgba(220, 38, 38, 0.08);
+  --danger-border: rgba(220, 38, 38, 0.28);
+
+  --warning: #b45309;
+  --warning-soft: rgba(180, 83, 9, 0.09);
+  --warning-border: rgba(180, 83, 9, 0.26);
+
+  --info: #2563eb;
+  --info-soft: rgba(37, 99, 235, 0.08);
+  --info-border: rgba(37, 99, 235, 0.26);
+
+  --success: #059669;
+  --success-soft: rgba(5, 150, 105, 0.09);
+
+  --sev-blocker: #dc2626;
+  --sev-high: #ea580c;
+  --sev-medium: #b45309;
+  --sev-low: #2563eb;
+  --sev-info: #64748b;
+
+  --diff-add-bg: rgba(34, 134, 58, 0.1);
+  --diff-add-bg-strong: rgba(34, 134, 58, 0.2);
+  --diff-add-text: #116329;
+  --diff-del-bg: rgba(207, 34, 46, 0.08);
+  --diff-del-bg-strong: rgba(207, 34, 46, 0.18);
+  --diff-del-text: #a40e26;
+  --diff-hunk-bg: rgba(37, 99, 235, 0.06);
+
+  --shadow-sm: 0 1px 2px rgba(20, 26, 35, 0.06);
+  --shadow-md: 0 4px 16px rgba(20, 26, 35, 0.08);
+  --shadow-lg: 0 16px 48px rgba(20, 26, 35, 0.14);
+
+  --code-bg: #fbfcfd;
+}
