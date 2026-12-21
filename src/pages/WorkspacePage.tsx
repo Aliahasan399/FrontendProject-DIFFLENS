@@ -66,6 +66,7 @@ export function WorkspacePage() {
   const [noteDraft, setNoteDraft] = useState('')
   const [checkDraft, setCheckDraft] = useState('')
   const [exportOpen, setExportOpen] = useState(false)
+  const isNarrow = useMediaQuery('(max-width: 640px)')
 
   useEffect(() => {
     setTab('overview')
@@ -220,7 +221,6 @@ export function WorkspacePage() {
     toast('JSON report downloaded', 'success')
   }
 
-  const isNarrow = useMediaQuery('(max-width: 640px)')
   const diffMode = isNarrow ? 'unified' : settings.defaultDiffMode
 
   return (

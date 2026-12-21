@@ -26,6 +26,17 @@ Reviewing pull requests means answering a lot of questions quickly: what changed
 - **Settings** — dark/light/system themes, code font size, default diff mode, reduced motion, line numbers, local data export/import/clear.
 - **Accessibility** — semantic landmarks, keyboard shortcuts with help overlay, visible focus, severity conveyed by shape + text, reduced-motion support, accessible dialogs.
 
+## Screenshots
+
+| | |
+| --- | --- |
+| ![Dashboard](docs/screenshots/01-dashboard.png) Overview dashboard | ![Workspace overview](docs/screenshots/02-workspace-overview.png) Workspace overview |
+| ![Reviews](docs/screenshots/03-reviews.png) Reviews list | ![Side-by-side diff](docs/screenshots/04-diff-split.png) Side-by-side diff with finding markers |
+| ![Finding detail](docs/screenshots/05-finding-detail.png) Finding detail | ![Unified diff](docs/screenshots/06-diff-unified.png) Unified diff mode |
+| ![Findings tab](docs/screenshots/07-findings-tab.png) Findings triage | ![Review summary](docs/screenshots/08-review-summary.png) Generated review summary |
+| ![Analytics](docs/screenshots/09-analytics.png) Analytics | ![Demo library](docs/screenshots/10-import-demo-library.png) Demo library |
+| ![Settings](docs/screenshots/11-settings.png) Settings | ![How it works](docs/screenshots/12-how-it-works.png) How it works |
+
 ## Tech stack
 
 - React 19 + TypeScript 7 (strict) + Vite 8
