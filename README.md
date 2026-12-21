@@ -129,3 +129,12 @@ The engine only inspects **added** lines of changed files, per language. Rules a
 ## Future roadmap
 
 Secure GitHub OAuth, private repos, server-side AI review providers, team collaboration, CI integration, review-comment publishing, repository-level analytics.
+
+## Promo video
+
+An AI-generated promo clip for DiffLens was produced with the Arena.ai video arena (two candidates):
+
+- `docs/media/difflens-promo-assistant-a.mp4` (1280x720, ~6s)
+- `docs/media/difflens-promo-assistant-b.mp4` (1344x768, ~10s)
+
+The clip is illustrative motion graphics generated from a text prompt; the product screenshots above are real captures of the running app.
