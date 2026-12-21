@@ -274,6 +274,9 @@ export function parsePatch(patch: string, path: string): ParsedDiffFile {
   merged.additions = result.files.reduce((sum, f) => sum + f.additions, 0)
   merged.deletions = result.files.reduce((sum, f) => sum + f.deletions, 0)
   merged.warnings = result.warnings
+  merged.isNew = result.files.some((f) => f.isNew)
+  merged.isDeleted = result.files.some((f) => f.isDeleted)
+  merged.isRenamed = result.files.some((f) => f.isRenamed)
   return merged
 }
 

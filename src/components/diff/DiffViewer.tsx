@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ChevronDown, ChevronRight, ClipboardCopy, Copy, ExternalLink, FileWarning, Search } from 'lucide-react'
+import { ChevronDown, ChevronRight, ClipboardCopy, Copy, ExternalLink, FileWarning, FoldVertical, Loader2, Search, UnfoldVertical } from 'lucide-react'
 import type { ChangedFile, ReviewFinding } from '../../lib/types'
 import { parsePatch } from '../../lib/diff/parse'
 import type { DiffHunk, DiffLine } from '../../lib/diff/types'
+import { computeHunkGaps, gapToLines, type HunkGaps, type UnchangedGap } from '../../lib/diff/context'
 import { languageFromPath } from '../../lib/review/language'
 import { tokenizeLine } from './highlight'
 import { useToast } from '../ui/Toast'
@@ -13,22 +14,28 @@ type Side = 'left' | 'right'
 
 interface SplitRow {
   key: string
-  kind: 'pair' | 'collapsed' | 'hunk'
+  kind: 'pair' | 'collapsed' | 'hunk' | 'gap' | 'gap-note'
   left?: DiffLine
   right?: DiffLine
   hunkHeader?: string
   hiddenCount?: number
   hiddenLines?: DiffLine[]
+  gap?: UnchangedGap
+  note?: string
 }
 
 interface UnifiedRow {
   key: string
-  kind: 'line' | 'collapsed' | 'hunk'
+  kind: 'line' | 'collapsed' | 'hunk' | 'gap' | 'gap-note'
   line?: DiffLine
   hunkHeader?: string
   hiddenCount?: number
   hiddenLines?: DiffLine[]
+  gap?: UnchangedGap
+  note?: string
 }
+
+const MAX_GAP_EXPAND = 400
 
 function collapseRuns(lines: DiffLine[], minRun: number): (DiffLine | { collapsed: DiffLine[] })[] {
   const out: (DiffLine | { collapsed: DiffLine[] })[] = []
@@ -54,8 +61,41 @@ function collapseRuns(lines: DiffLine[], minRun: number): (DiffLine | { collapse
   return out
 }
 
-function buildSplitRows(hunks: DiffHunk[]): SplitRow[] {
+function pushSplitGapRows(rows: SplitRow[], gap: UnchangedGap | null, expanded: Set<string>) {
+  if (!gap) return
+  if (expanded.has(gap.key) && gap.hasContent) {
+    const lines = gapToLines(gap).slice(0, MAX_GAP_EXPAND)
+    for (const [i, l] of lines.entries()) {
+      rows.push({ key: `${gap.key}-${i}`, kind: 'pair', left: l, right: l })
+    }
+    if (gap.lines.length > lines.length) {
+      rows.push({ key: `${gap.key}-more`, kind: 'gap-note', note: `${gap.lines.length - lines.length} more unchanged lines not shown` })
+    }
+    rows.push({ key: `${gap.key}-hide`, kind: 'gap', gap })
+    return
+  }
+  rows.push({ key: gap.key, kind: 'gap', gap })
+}
+
+function pushUnifiedGapRows(rows: UnifiedRow[], gap: UnchangedGap | null, expanded: Set<string>) {
+  if (!gap) return
+  if (expanded.has(gap.key) && gap.hasContent) {
+    const lines = gapToLines(gap).slice(0, MAX_GAP_EXPAND)
+    for (const [i, l] of lines.entries()) {
+      rows.push({ key: `${gap.key}-${i}`, kind: 'line', line: l })
+    }
+    if (gap.lines.length > lines.length) {
+      rows.push({ key: `${gap.key}-more`, kind: 'gap-note', note: `${gap.lines.length - lines.length} more unchanged lines not shown` })
+    }
+    rows.push({ key: `${gap.key}-hide`, kind: 'gap', gap })
+    return
+  }
+  rows.push({ key: gap.key, kind: 'gap', gap })
+}
+
+function buildSplitRows(hunks: DiffHunk[], gaps: HunkGaps | null, expanded: Set<string>): SplitRow[] {
   const rows: SplitRow[] = []
+  pushSplitGapRows(rows, gaps?.before ?? null, expanded)
   hunks.forEach((hunk, hunkIndex) => {
     rows.push({ key: `h-${hunkIndex}`, kind: 'hunk', hunkHeader: hunk.header })
     const items = collapseRuns(hunk.lines, CONTEXT_LINES * 2 + 2)
@@ -92,12 +132,15 @@ function buildSplitRows(hunks: DiffHunk[]): SplitRow[] {
         })
       }
     }
+    pushSplitGapRows(rows, gaps?.between[hunkIndex] ?? null, expanded)
   })
+  pushSplitGapRows(rows, gaps?.after ?? null, expanded)
   return rows
 }
 
-function buildUnifiedRows(hunks: DiffHunk[]): UnifiedRow[] {
+function buildUnifiedRows(hunks: DiffHunk[], gaps: HunkGaps | null, expanded: Set<string>): UnifiedRow[] {
   const rows: UnifiedRow[] = []
+  pushUnifiedGapRows(rows, gaps?.before ?? null, expanded)
   hunks.forEach((hunk, hunkIndex) => {
     rows.push({ key: `h-${hunkIndex}`, kind: 'hunk', hunkHeader: hunk.header })
     const items = collapseRuns(hunk.lines, CONTEXT_LINES * 2 + 2)
@@ -108,7 +151,9 @@ function buildUnifiedRows(hunks: DiffHunk[]): UnifiedRow[] {
         rows.push({ key: `l-${hunkIndex}-${index}`, kind: 'line', line: item })
       }
     })
+    pushUnifiedGapRows(rows, gaps?.between[hunkIndex] ?? null, expanded)
   })
+  pushUnifiedGapRows(rows, gaps?.after ?? null, expanded)
   return rows
 }
 
@@ -138,17 +183,28 @@ interface DiffViewerProps {
   selectedFindingId: string | null
   onFindingSelect: (finding: ReviewFinding) => void
   onOpenFindingPanel: (finding: ReviewFinding) => void
+  /** Full head-side file content, when already fetched (GitHub reviews only). */
+  fileContext?: string
+  /** When set, gap rows offer to fetch the full file so unchanged regions can be expanded. */
+  onLoadFileContext?: () => Promise<boolean>
 }
 
 export function DiffViewer({
   file, findings, mode, fontSize, showLineNumbers, selectedFindingId, onFindingSelect, onOpenFindingPanel,
+  fileContext, onLoadFileContext,
 }: DiffViewerProps) {
   const { toast } = useToast()
   const parsed = useMemo(() => (file.patch ? parsePatch(file.patch, file.filename) : null), [file])
   const language = useMemo(() => languageFromPath(file.filename), [file.filename])
-  const splitRows = useMemo(() => (parsed ? buildSplitRows(parsed.hunks) : []), [parsed])
-  const unifiedRows = useMemo(() => (parsed ? buildUnifiedRows(parsed.hunks) : []), [parsed])
   const [expanded, setExpanded] = useState<Set<string>>(new Set())
+  const gaps = useMemo(
+    () => (parsed ? computeHunkGaps(parsed, fileContext, file.status === 'removed') : null),
+    [parsed, fileContext, file.status],
+  )
+  const splitRows = useMemo(() => (parsed ? buildSplitRows(parsed.hunks, gaps, expanded) : []), [parsed, gaps, expanded])
+  const unifiedRows = useMemo(() => (parsed ? buildUnifiedRows(parsed.hunks, gaps, expanded) : []), [parsed, gaps, expanded])
+  const [contextLoading, setContextLoading] = useState(false)
+  const [contextError, setContextError] = useState<string | null>(null)
   const [findQuery, setFindQuery] = useState('')
   const [findOpen, setFindOpen] = useState(false)
   const [activeMatch, setActiveMatch] = useState(0)
@@ -162,6 +218,8 @@ export function DiffViewer({
     setExpanded(new Set())
     setFindQuery('')
     setActiveMatch(0)
+    setContextError(null)
+    setContextLoading(false)
   }, [file.filename])
 
   const findingByLine = useMemo(() => {
@@ -302,6 +360,71 @@ export function DiffViewer({
     })
   }
 
+  const handleGapAction = async (gap: UnchangedGap) => {
+    if (gap.hasContent) {
+      expandCollapse(gap.key)
+      return
+    }
+    if (!onLoadFileContext) return
+    setContextLoading(true)
+    setContextError(null)
+    try {
+      const ok = await onLoadFileContext()
+      if (ok) {
+        setExpanded((prev) => new Set(prev).add(gap.key))
+      } else {
+        setContextError('Could not load the full file. It may be too large, binary, or the API rate limit was reached.')
+      }
+    } catch {
+      setContextError('Could not load the full file. Check your connection and try again.')
+    } finally {
+      setContextLoading(false)
+    }
+  }
+
+  const renderGap = (gap: UnchangedGap, colSpan: number) => {
+    const isExpanded = expanded.has(gap.key) && gap.hasContent
+    const count = gap.count
+    const label = `${count} unchanged line${count === 1 ? '' : 's'}`
+    if (!gap.hasContent && !onLoadFileContext) {
+      return (
+        <tr className="diff-gap-row">
+          <td colSpan={colSpan} className="diff-gap-cell">
+            <span className="diff-gap-static">{label} · full file view available for GitHub imports</span>
+          </td>
+        </tr>
+      )
+    }
+    return (
+      <tr className="diff-gap-row">
+        <td colSpan={colSpan} className="diff-gap-cell">
+          <button
+            className="diff-gap-btn"
+            onClick={() => void handleGapAction(gap)}
+            disabled={contextLoading}
+            aria-expanded={isExpanded}
+            title={gap.hasContent ? (isExpanded ? 'Collapse unchanged lines' : 'Expand unchanged lines') : 'Fetch the full file from GitHub to expand these unchanged lines'}
+          >
+            {contextLoading
+              ? <><Loader2 size={12} className="spinner" aria-hidden /> Loading full file…</>
+              : isExpanded
+                ? <><FoldVertical size={12} aria-hidden /> Collapse {label}</>
+                : gap.hasContent
+                  ? <><UnfoldVertical size={12} aria-hidden /> Show {label}</>
+                  : <><UnfoldVertical size={12} aria-hidden /> Load {label}</>}
+          </button>
+          {contextError && <span className="diff-gap-error" role="alert">{contextError}</span>}
+        </td>
+      </tr>
+    )
+  }
+
+  const renderGapNote = (note: string, colSpan: number) => (
+    <tr className="diff-gap-row">
+      <td colSpan={colSpan} className="diff-gap-cell"><span className="diff-gap-note">{note}</span></td>
+    </tr>
+  )
+
   const renderCollapsed = (row: SplitRow | UnifiedRow) => {
     const isExpanded = expanded.has(row.key)
     const hidden = row.hiddenLines ?? []
@@ -430,6 +553,8 @@ export function DiffViewer({
                     )
                   }
                   if (row.kind === 'collapsed') return renderCollapsed(row)
+                  if (row.kind === 'gap') return row.gap ? renderGap(row.gap, 1) : null
+                  if (row.kind === 'gap-note') return renderGapNote(row.note ?? '', 1)
                   return (
                     <tr key={row.key}>
                       {renderSplitCell(row.left, 'left')}
@@ -458,6 +583,13 @@ export function DiffViewer({
                       </tr>
                     )
                   }
+                  if (row.kind === 'gap' || row.kind === 'gap-note') {
+                    return (
+                      <tr key={row.key} className="diff-gap-row">
+                        <td className="diff-gap-cell" />
+                      </tr>
+                    )
+                  }
                   return (
                     <tr key={row.key}>
                       {renderSplitCell(row.right, 'right')}
@@ -482,6 +614,8 @@ export function DiffViewer({
                   )
                 }
                 if (row.kind === 'collapsed') return renderCollapsed(row)
+                if (row.kind === 'gap') return row.gap ? renderGap(row.gap, 3) : null
+                if (row.kind === 'gap-note') return renderGapNote(row.note ?? '', 3)
                 const line = row.line!
                 const number = line.newLine ?? line.oldLine
                 const highlightMatch = findQuery.trim() !== '' && line.content.toLowerCase().includes(findQuery.trim().toLowerCase())

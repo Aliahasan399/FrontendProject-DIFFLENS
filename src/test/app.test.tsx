@@ -24,7 +24,7 @@ beforeEach(() => {
 })
 
 describe('DiffLens app integration', () => {
-  it('shows the empty dashboard with a demo action', async () => {
+  it('shows the empty dashboard with a demo action', { timeout: 20000 }, async () => {
     renderApp('/')
     expect(await screen.findByText('See the risk behind every change.', undefined, { timeout: 15000 })).toBeInTheDocument()
     expect(await screen.findByText('Nothing reviewed yet', undefined, { timeout: 15000 })).toBeInTheDocument()

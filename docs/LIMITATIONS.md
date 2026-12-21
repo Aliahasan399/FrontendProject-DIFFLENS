@@ -16,16 +16,25 @@ what it deliberately does not do.
 ## GitHub API
 
 - Public, unauthenticated access is limited to **60 requests per hour per IP**.
-  DiffLens shows a dedicated rate-limit state with the reset time when hit.
+  DiffLens shows a dedicated rate-limit state with the reset time when hit, and the import
+  screen displays the live anonymous quota (remaining / limit, reset time) via the
+  `/rate_limit` endpoint, which does not itself count against the quota.
 - The PR files endpoint is paginated (100 per page); DiffLens caps at 300 files / 10 pages and
   tells the user when results were truncated.
 - Files without `patch` data (binary, very large, generated) are shown as "No patch
   available" with a link to GitHub; code is never fabricated.
+- The unchanged regions between hunks can be expanded for GitHub imports. DiffLens fetches
+  the full file (head revision) on demand via the contents API; if the file is too large or
+  the request fails, the gap stays collapsed with an error hint. Fetched file contents are
+  kept in memory only and are never persisted to localStorage.
+- The timeline tab lists the PR's commits (author, date, message, short SHA) as fetched at
+  import time. Commits are not re-fetched on revisit.
 
 ## The local rule engine
 
-- Rules are deterministic heuristics over **added lines only** (unchanged context is not
-  analyzed). Expect false positives; each finding carries a confidence level.
+- Rules are deterministic heuristics over **added lines only**. Expanding unchanged regions
+  in the viewer is for human review only; the engine does not analyze them.
+  Expect false positives; each finding carries a confidence level.
 - Rules are language-gated by file extension. Unknown extensions fall back to plain text
   and only "any-language" rules run (e.g. hardcoded credentials, TODO markers).
 - Absence of findings does **not** mean the code is secure.

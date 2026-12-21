@@ -1,4 +1,4 @@
-﻿import { create } from 'zustand'
+import { create } from 'zustand'
 import type {
   ActivityEvent,
   ChecklistItem,
@@ -10,6 +10,7 @@ import type {
   ReviewStatus,
 } from '../lib/types'
 import { analyzePullRequest, type AnalysisStats } from '../lib/review/engine'
+import { fetchFileContent } from '../lib/github/client'
 import { loadReviews, saveReviews, type PersistedReviews } from '../lib/storage'
 
 export const DEFAULT_CHECKLIST: Omit<ChecklistItem, 'id' | 'done'>[] = [
@@ -60,13 +61,34 @@ interface ReviewsState {
   clearHistory: () => void
   replaceAll: (data: PersistedReviews) => void
   recordEvent: (kind: ActivityEvent['kind'], message: string) => void
+  /** Fetches full file contents for a GitHub review (on demand, capped). */
+  loadFileContext: (reviewId: string, filePath: string) => Promise<boolean>
+  loadAllFileContext: (reviewId: string, maxFiles?: number) => Promise<number>
   dismissSaveError: () => void
 }
 
 const initial = loadReviews()
 
+/**
+ * Full file contents are kept in memory only. Persisting them would blow the
+ * localStorage quota, so drop `fileContext` from the snapshot that is written.
+ * After a reload, gaps fall back to showing counts until re-fetched.
+ */
+function withoutFileContext(reviews: Record<string, ReviewRecord>): Record<string, ReviewRecord> {
+  const slim: Record<string, ReviewRecord> = {}
+  for (const [id, record] of Object.entries(reviews)) {
+    if (record.fileContext) {
+      const { fileContext: _fileContext, ...rest } = record
+      slim[id] = rest
+    } else {
+      slim[id] = record
+    }
+  }
+  return slim
+}
+
 function persist(next: { reviews: Record<string, ReviewRecord>; queue: QueueItem[]; activity: ActivityEvent[] }): string | null {
-  const result = saveReviews({ schemaVersion: 2, savedAt: new Date().toISOString(), ...next })
+  const result = saveReviews({ schemaVersion: 2, savedAt: new Date().toISOString(), ...next, reviews: withoutFileContext(next.reviews) })
   return result.ok ? null : result.error
 }
 
@@ -265,4 +287,41 @@ export const useReviewsStore = create<ReviewsState>((set, get) => ({
   },
 
   dismissSaveError: () => set({ lastSaveError: null }),
+
+  loadFileContext: async (reviewId, filePath) => {
+    const existing = get().reviews[reviewId]
+    const pr = existing?.pullRequest
+    if (!existing || !pr || pr.source !== 'github') return false
+    const file = pr.files.find((f) => f.filename === filePath)
+    if (!file) return false
+    // Deleted files have no head content; their diff already shows every line.
+    if (file.status === 'removed') return false
+    const content = await fetchFileContent(pr.owner, pr.repo, file.filename, pr.headBranch)
+    if (content === null) return false
+    const current = get().reviews[reviewId]
+    if (!current) return false
+    const record: ReviewRecord = {
+      ...current,
+      fileContext: { ...(current.fileContext ?? {}), [filePath]: content },
+    }
+    const reviews = { ...get().reviews, [reviewId]: record }
+    set({ reviews, lastSaveError: persist({ reviews, queue: get().queue, activity: get().activity }) })
+    return true
+  },
+
+  loadAllFileContext: async (reviewId, maxFiles = 10) => {
+    const existing = get().reviews[reviewId]
+    const pr = existing?.pullRequest
+    if (!existing || !pr || pr.source !== 'github') return 0
+    let loaded = 0
+    for (const file of pr.files.slice(0, maxFiles)) {
+      if (existing.fileContext?.[file.filename]) {
+        loaded += 1
+        continue
+      }
+      const ok = await get().loadFileContext(reviewId, file.filename)
+      if (ok) loaded += 1
+    }
+    return loaded
+  },
 }))

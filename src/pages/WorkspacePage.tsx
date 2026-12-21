@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
   ArrowLeft, BarChart3, BookOpen, Check, CheckCircle2, Columns2, Download, ExternalLink,
-  FileText, Focus, Layers, ListChecks, ListTodo, Loader2, MessageSquare, PanelLeft, PanelRight,
+  FileText, Focus, GitCommitHorizontal, Layers, ListChecks, ListTodo, Loader2, MessageSquare, PanelLeft, PanelRight,
   Play, Printer, RefreshCw, Rows3, ShieldAlert, Timer, X,
 } from 'lucide-react'
 import { useReviewsStore } from '../state/reviews'
@@ -46,6 +46,7 @@ export function WorkspacePage() {
   const toggleBookmark = useReviewsStore((s) => s.toggleBookmark)
   const reanalyze = useReviewsStore((s) => s.reanalyze)
   const enqueue = useReviewsStore((s) => s.enqueue)
+  const loadFileContext = useReviewsStore((s) => s.loadFileContext)
   const activity = useReviewsStore((s) => s.activity)
   const settings = useSettingsStore((s) => s.settings)
   const setDiffMode = useSettingsStore((s) => s.setDiffMode)
@@ -537,6 +538,8 @@ export function WorkspacePage() {
                   selectedFindingId={selectedFindingId}
                   onFindingSelect={(f) => setSelectedFindingId(f.id)}
                   onOpenFindingPanel={(f) => { setSelectedFindingId(f.id); setShowRight(true) }}
+                  fileContext={review.fileContext?.[currentFile.filename]}
+                  onLoadFileContext={pr.source === 'github' ? () => loadFileContext(decodedId, currentFile.filename) : undefined}
                 />
               ) : (
                 <EmptyState icon={<FileText size={20} aria-hidden />} title="No file selected" text="Pick a changed file from the explorer to inspect its diff." />
@@ -688,6 +691,33 @@ export function WorkspacePage() {
               </div>
             ))}
           </div>
+          {pr.commits && pr.commits.length > 0 && (
+            <div style={{ marginTop: 'var(--space-5)' }}>
+              <h3 className="section-title">Commits in this pull request ({pr.commits.length})</h3>
+              <div className="timeline">
+                {pr.commits.slice(-10).reverse().map((commit) => (
+                  <div key={commit.sha} className="timeline-item">
+                    <span className="timeline-dot"><GitCommitHorizontal size={9} aria-hidden /></span>
+                    <div className="timeline-body">
+                      <div className="timeline-title">
+                        {commit.htmlUrl ? (
+                          <a href={commit.htmlUrl} target="_blank" rel="noopener noreferrer">{commit.message}</a>
+                        ) : (
+                          commit.message
+                        )}
+                      </div>
+                      <div className="timeline-time">
+                        {commit.author}{commit.date ? ` · ${formatDateTime(commit.date)}` : ''} · <span className="mono">{commit.sha.slice(0, 7)}</span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              {pr.commits.length > 10 && (
+                <p className="xs faint" style={{ marginTop: 6 }}>Showing the 10 most recent of {pr.commits.length} commits.</p>
+              )}
+            </div>
+          )}
         </div>
       )}
 

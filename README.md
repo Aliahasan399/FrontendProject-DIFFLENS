@@ -15,7 +15,7 @@ Reviewing pull requests means answering a lot of questions quickly: what changed
 - **PR importer** — public GitHub PR URL or owner/repo/number, with complete loading and error states (not found, private, rate limit, network, no patch).
 - **Demo library** — five fictional sample pull requests with real patches so the full workflow can be explored without a GitHub connection.
 - **Manual patch import** — upload `.diff` / `.patch` or paste unified diff text, with a live preview.
-- **Diff visualizer** — side-by-side and unified views, exact old/new line numbers from the diff, hunk headers, collapse/expand unchanged lines, find-in-file, line markers for findings, copy file path and diff content.
+- **Diff visualizer** — side-by-side and unified views, exact old/new line numbers from the diff, hunk headers, collapse/expand unchanged lines, expand/collapse the gaps between hunks (full file fetched on demand from GitHub for GitHub imports), find-in-file, line markers for findings, copy file path and diff content.
 - **File explorer** — filter by status or "with findings", per-file finding counts and +/− stats.
 - **Local review engine** — 22 deterministic rules across security, performance, reliability, bug risk, maintainability and style. Every finding includes evidence, why it matters, a suggestion, a rule id, and a confidence level.
 - **Transparent risk score** — documented severity weights (blocker 40, high 15, medium 6, low 2, info 0), capped at 100, with a visible breakdown. It is a triage indicator, not a failure probability.
@@ -122,7 +122,7 @@ The engine only inspects **added** lines of changed files, per language. Rules a
 ## Known limitations
 
 - Private repositories, webhooks, posting comments back to GitHub and real AI analysis are not implemented (they need a backend).
-- GitHub's unauthenticated rate limit is small.
+- GitHub's unauthenticated rate limit is small; the import screen shows the live anonymous quota and reset time.
 - The rule engine is heuristic: expect false positives; every finding is marked with a confidence level.
 - Analysis only looks at added lines, not unchanged context.
 

@@ -1,10 +1,10 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
-  AlertTriangle, CheckCircle2, FileUp, Code2, Layers, Loader2, Sparkles, Upload, X,
+  AlertTriangle, CheckCircle2, FileUp, Code2, Layers, Loader2, RefreshCw, Sparkles, Upload, X,
 } from 'lucide-react'
 import type { ChangedFile, PullRequest } from '../lib/types'
-import { fetchPullRequest, GitHubError, GITHUB_UNAUTHENTICATED_LIMIT } from '../lib/github/client'
+import { fetchPullRequest, fetchRateLimit, GitHubError, GITHUB_UNAUTHENTICATED_LIMIT, type RateLimitStatus } from '../lib/github/client'
 import { parseGitHubPrUrl, validateManualInput } from '../lib/github/url'
 import { DEMO_PULL_REQUESTS } from '../data/demo-prs'
 import { useReviewsStore } from '../state/reviews'
@@ -38,6 +38,9 @@ export function ImportPage() {
   const [repo, setRepo] = useState('')
   const [number, setNumber] = useState('')
   const [phase, setPhase] = useState<ImportPhase>({ state: 'idle' })
+  const [rateLimit, setRateLimit] = useState<RateLimitStatus | null>(null)
+  const [rateState, setRateState] = useState<'loading' | 'ready' | 'error'>('loading')
+  const [rateRefreshKey, setRateRefreshKey] = useState(0)
   const [patchText, setPatchText] = useState('')
   const [patchName, setPatchName] = useState<string | null>(null)
   const [patchError, setPatchError] = useState<string | null>(null)
@@ -60,6 +63,22 @@ export function ImportPage() {
   }, [manualMode, url, owner, repo, number])
 
   const busy = ['validating', 'fetching-meta', 'fetching-files', 'processing'].includes(phase.state)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    fetchRateLimit(controller.signal)
+      .then((result) => {
+        setRateLimit(result)
+        setRateState(result ? 'ready' : 'error')
+      })
+      .catch(() => setRateState('error'))
+    return () => controller.abort()
+  }, [rateRefreshKey])
+
+  const refreshRateLimit = () => {
+    setRateState('loading')
+    setRateRefreshKey((k) => k + 1)
+  }
 
   const openReview = useCallback(
     (pr: PullRequest) => {
@@ -294,10 +313,32 @@ export function ImportPage() {
             )}
 
             <hr className="divider" />
-            <p className="xs faint">
-              Uses the public GitHub REST API without a token. Anonymous requests are limited to {GITHUB_UNAUTHENTICATED_LIMIT} per hour.
-              Only public repositories can be read. Nothing you import is uploaded anywhere; analysis happens in this browser.
-            </p>
+            <div className="row-between" style={{ gap: 'var(--space-2)', flexWrap: 'wrap', alignItems: 'center' }}>
+              <p className="xs faint" style={{ margin: 0, maxWidth: 560 }}>
+                Uses the public GitHub REST API without a token.{' '}
+                {rateState === 'loading' && 'Checking API quota…'}
+                {rateState === 'ready' && rateLimit && (
+                  <>
+                    Anonymous quota:{' '}
+                    <strong style={{ color: rateLimit.remaining <= 10 ? 'var(--warning)' : 'inherit' }}>
+                      {rateLimit.remaining}/{rateLimit.limit}
+                    </strong>{' '}
+                    requests left · resets {new Date(rateLimit.resetAt).toLocaleTimeString()}.
+                  </>
+                )}
+                {rateState === 'error' && `Anonymous requests are limited to ${GITHUB_UNAUTHENTICATED_LIMIT} per hour.`}{' '}
+                Only public repositories can be read. Nothing you import is uploaded anywhere; analysis happens in this browser.
+              </p>
+              <button
+                className="btn btn-ghost btn-icon btn-sm"
+                onClick={refreshRateLimit}
+                disabled={rateState === 'loading'}
+                aria-label="Refresh API quota"
+                title="Refresh API quota"
+              >
+                <RefreshCw size={12} className={rateState === 'loading' ? 'spinner' : undefined} aria-hidden />
+              </button>
+            </div>
           </section>
         )}
 

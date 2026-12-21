@@ -51,6 +51,16 @@ const fileSchema = z.object({
   html_url: z.string().optional(),
 })
 
+const commitSchema = z.object({
+  sha: z.string(),
+  html_url: z.string().optional(),
+  commit: z.object({
+    message: z.string().default(''),
+    author: z.object({ name: z.string().optional(), date: z.string().optional() }).nullable().optional(),
+    committer: z.object({ date: z.string().optional() }).nullable().optional(),
+  }),
+})
+
 const API = 'https://api.github.com'
 const CACHE_TTL_MS = 60_000
 const MAX_FILES = 300
@@ -215,6 +225,24 @@ export async function fetchPullRequest(
   }
   if (page > MAX_PAGES) truncated = true
 
+  // Commits are supplementary: a failure here must not fail the import.
+  let commits: PullRequest['commits']
+  try {
+    const rawCommits = await apiGet(`/repos/${owner}/${repo}/pulls/${number}/commits?per_page=50`, signal, (data) => {
+      const parsed = z.array(commitSchema).safeParse(data)
+      return parsed.success ? parsed.data : []
+    })
+    commits = rawCommits.map((c) => ({
+      sha: c.sha,
+      message: (c.commit.message ?? '').split('\n')[0] ?? '',
+      author: c.commit.author?.name ?? 'unknown',
+      date: c.commit.author?.date ?? c.commit.committer?.date ?? '',
+      htmlUrl: c.html_url,
+    }))
+  } catch {
+    commits = undefined
+  }
+
   const pullRequest: PullRequest = {
     id: `${owner}/${repo}#${number}`,
     source: 'github',
@@ -235,6 +263,7 @@ export async function fetchPullRequest(
     changedFiles: prJson.changed_files ?? files.length,
     htmlUrl: prJson.html_url,
     files,
+    commits,
   }
 
   const result: PullRequestResult = { pullRequest, filesTruncated: truncated }
@@ -258,3 +287,62 @@ function normalizeStatus(status: string): ChangedFile['status'] {
 
 /** Rough public-API budget note shown in the import UI. */
 export const GITHUB_UNAUTHENTICATED_LIMIT = 60
+
+/**
+ * Fetches a single file's text from a public repository at a ref.
+ * Used for expanded unchanged context in the diff viewer. Returns null on
+ * any failure (missing file, binary, too large, rate limited).
+ */
+export async function fetchFileContent(
+  owner: string,
+  repo: string,
+  path: string,
+  ref: string,
+  signal?: AbortSignal,
+): Promise<string | null> {
+  const key = `file:${owner}/${repo}@${ref}:${path}`
+  const cached = cacheGet<string | null>(key)
+  if (cached !== undefined) return cached
+  try {
+    const url = `/repos/${owner}/${repo}/contents/${path.split('/').map(encodeURIComponent).join('/')}?ref=${encodeURIComponent(ref)}`
+    const res = await apiFetch(url, signal)
+    if (!res.ok) return null
+    const json = (await res.json()) as { type?: string; encoding?: string; content?: string; size?: number }
+    if (json.type !== 'file' || json.encoding !== 'base64' || typeof json.content !== 'string') return null
+    if (typeof json.size === 'number' && json.size > 1024 * 1024) return null
+    const binary = atob(json.content.replace(/\n/g, ''))
+    const bytes = new Uint8Array(binary.length)
+    for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i)
+    const text = new TextDecoder('utf-8').decode(bytes)
+    cacheSet(key, text)
+    return text
+  } catch {
+    return null
+  }
+}
+
+export interface RateLimitStatus {
+  limit: number
+  remaining: number
+  /** Epoch milliseconds when the window resets. */
+  resetAt: number
+}
+
+/**
+ * Reads the current anonymous rate limit. GitHub's /rate_limit endpoint
+ * does not count against the quota.
+ */
+export async function fetchRateLimit(signal?: AbortSignal): Promise<RateLimitStatus | null> {
+  try {
+    const res = await apiFetch('/rate_limit', signal)
+    if (!res.ok) return null
+    const json = (await res.json()) as { resources?: { core?: { limit?: number; remaining?: number; reset?: number } } }
+    const core = json.resources?.core
+    if (!core || typeof core.limit !== 'number' || typeof core.remaining !== 'number' || typeof core.reset !== 'number') {
+      return null
+    }
+    return { limit: core.limit, remaining: core.remaining, resetAt: core.reset * 1000 }
+  } catch {
+    return null
+  }
+}

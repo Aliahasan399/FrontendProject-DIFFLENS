@@ -16,6 +16,14 @@ export interface ChangedFile {
 
 export type ReviewSource = 'github' | 'demo' | 'patch'
 
+export interface PrCommit {
+  sha: string
+  message: string
+  author: string
+  date: string
+  htmlUrl?: string
+}
+
 export interface PullRequest {
   /** Stable identity, e.g. "owner/repo#42". Used for persistence keys. */
   id: string
@@ -37,6 +45,7 @@ export interface PullRequest {
   changedFiles: number
   htmlUrl: string
   files: ChangedFile[]
+  commits?: PrCommit[]
 }
 
 export type FindingCategory =
@@ -98,6 +107,8 @@ export interface ReviewRecord {
   analysisRanAt: string | null
   analysisFiles: number
   analysisRules: number
+  /** Head-side full file contents fetched on demand for GitHub reviews, keyed by file path. */
+  fileContext?: Record<string, string>
 }
 
 export interface ReviewNote {

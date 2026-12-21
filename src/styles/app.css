@@ -1024,6 +1024,49 @@ code, pre, kbd {
 .diff-expanded-line { display: flex; white-space: pre; }
 .diff-expanded-line .diff-lineno { width: 46px; }
 
+.diff-gap-cell {
+  background: var(--surface-2);
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 0;
+  text-align: center;
+}
+.diff-gap-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--accent);
+  font-size: var(--text-xs);
+  font-family: var(--font-sans);
+  padding: 3px var(--space-3);
+  cursor: pointer;
+  justify-content: center;
+}
+.diff-gap-btn:hover:not(:disabled) { background: var(--surface-hover); text-decoration: underline; }
+.diff-gap-btn:disabled { cursor: wait; opacity: 0.8; }
+.diff-gap-static {
+  display: inline-block;
+  color: var(--text-tertiary);
+  font-size: var(--text-xs);
+  padding: 3px var(--space-3);
+}
+.diff-gap-note {
+  display: inline-block;
+  color: var(--text-tertiary);
+  font-size: var(--text-xs);
+  font-style: italic;
+  padding: 2px var(--space-3);
+}
+.diff-gap-error {
+  display: block;
+  color: var(--danger);
+  font-size: var(--text-xs);
+  padding: 0 var(--space-3) 4px;
+}
+
 .diff-no-newline {
   display: block;
   color: var(--text-tertiary);
