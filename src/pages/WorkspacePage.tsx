@@ -7,6 +7,7 @@ import {
 } from 'lucide-react'
 import { useReviewsStore } from '../state/reviews'
 import { useSettingsStore } from '../state/settings'
+import { useMediaQuery } from '../hooks/useMediaQuery'
 import { calculateReviewRisk } from '../lib/review/risk'
 import { CATEGORY_ORDER, SEVERITY_ORDER } from '../lib/review/engine'
 import { buildJsonReport, buildMarkdownReport, downloadText } from '../lib/report'
@@ -113,16 +114,18 @@ export function WorkspacePage() {
     [findings, selectedFindingId],
   )
 
-  const fileFindings = useMemo(
-    () => (activeFile ? findings.filter((f) => f.filePath === activeFile) : []),
-    [findings, activeFile],
-  )
-
   const currentFile = useMemo(() => {
     if (!review) return null
     if (activeFile) return review.pullRequest.files.find((f) => f.filename === activeFile) ?? null
     return review.pullRequest.files[0] ?? null
   }, [review, activeFile])
+
+  const currentFileName = currentFile?.filename ?? null
+
+  const fileFindings = useMemo(
+    () => (currentFileName ? findings.filter((f) => f.filePath === currentFileName) : []),
+    [findings, currentFileName],
+  )
 
   const openFile = useCallback((path: string) => {
     setActiveFile(path)
@@ -217,7 +220,8 @@ export function WorkspacePage() {
     toast('JSON report downloaded', 'success')
   }
 
-  const diffMode = settings.defaultDiffMode
+  const isNarrow = useMediaQuery('(max-width: 640px)')
+  const diffMode = isNarrow ? 'unified' : settings.defaultDiffMode
 
   return (
     <div className="workspace">

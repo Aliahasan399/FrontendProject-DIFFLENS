@@ -283,7 +283,7 @@ export function DiffViewer({
         data-line={number ?? undefined}
       >
         {showLineNumbers && <span className="diff-lineno">{number ?? ''}</span>}
-        <span className="diff-marker-slot">{renderMarker(line, side)}</span>
+        <span className="diff-marker-slot">{side === 'right' ? renderMarker(line, 'right') : null}</span>
         <code className="diff-code">
           <CodeLineContent content={line.content} language={language} />
           {line.content === '' ? '\u00a0' : null}

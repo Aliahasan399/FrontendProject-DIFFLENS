@@ -1,4 +1,4 @@
-﻿/* ==========================================================================
+/* ==========================================================================
    DiffLens design tokens
    Two themes: dark (default, graphite) and light. All colors are semantic.
    ========================================================================== */
@@ -63,8 +63,8 @@
   --border-subtle: #1a2230;
 
   --text: #e8edf4;
-  --text-secondary: #9aa7b8;
-  --text-tertiary: #6b7688;
+  --text-secondary: #a7b3c4;
+  --text-tertiary: #8996a9;
   --text-inverse: #0b0e14;
 
   --accent: #34d399;
@@ -124,8 +124,8 @@
   --border-subtle: #e8ecf1;
 
   --text: #141a23;
-  --text-secondary: #55606f;
-  --text-tertiary: #7d8797;
+  --text-secondary: #4b5565;
+  --text-tertiary: #667182;
   --text-inverse: #ffffff;
 
   --accent: #059669;

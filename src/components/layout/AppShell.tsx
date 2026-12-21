@@ -1,4 +1,4 @@
-﻿import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   BarChart3,
   Bookmark,
@@ -128,7 +128,7 @@ export function AppShell() {
             <span aria-hidden>/</span>
             <span className="crumb-current">{crumb}</span>
           </div>
-          <button className="topbar-search" onClick={() => setPaletteOpen(true)} aria-label="Open search">
+          <button className="topbar-search" onClick={() => setPaletteOpen(true)} aria-label="Search reviews, findings... Ctrl K">
             <Search size={14} aria-hidden />
             <span>Search reviews, findings...</span>
             <kbd>Ctrl K</kbd>
@@ -138,7 +138,7 @@ export function AppShell() {
             Import PR
           </button>
         </header>
-        <main className="page" id="main-content">
+        <main className="page" id="main-content" tabIndex={0}>
           <Outlet />
         </main>
       </div>

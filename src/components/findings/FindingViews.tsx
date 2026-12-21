@@ -1,4 +1,4 @@
-﻿import { AlertCircle, Bookmark, CheckCircle2, ChevronDown, ChevronUp, Copy, EyeOff, Info, RotateCcw, Save, XCircle } from 'lucide-react'
+import { AlertCircle, Bookmark, CheckCircle2, ChevronDown, ChevronUp, Copy, EyeOff, Info, RotateCcw, Save, XCircle } from 'lucide-react'
 import { useState } from 'react'
 import type { FindingStatus, ReviewFinding } from '../../lib/types'
 import { SeverityBadge } from '../ui/bits'
@@ -18,22 +18,22 @@ export function FindingCard({
   onBookmark: () => void
 }) {
   return (
-    <div
-      className={`finding-card${selected ? ' selected' : ''}`}
-      role="button"
-      tabIndex={0}
-      onClick={onSelect}
-      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect() } }}
-      aria-label={`${finding.title}, ${finding.severity}, in ${finding.filePath} line ${finding.line}`}
-      aria-current={selected ? 'true' : undefined}
-    >
+    <div className={`finding-card${selected ? ' selected' : ''}`} aria-current={selected ? 'true' : undefined}>
       <div className="finding-card-head">
         <SeverityBadge severity={finding.severity} />
-        <span className="finding-card-title">{finding.title}</span>
         <button
+          type="button"
+          className="finding-card-title finding-card-select"
+          onClick={onSelect}
+          aria-label={`${finding.title}, ${finding.severity}, in ${finding.filePath} line ${finding.line}`}
+        >
+          {finding.title}
+        </button>
+        <button
+          type="button"
           className="btn btn-ghost btn-icon btn-sm"
           style={{ marginLeft: 'auto', flexShrink: 0 }}
-          onClick={(e) => { e.stopPropagation(); onBookmark() }}
+          onClick={onBookmark}
           aria-label={bookmark ? 'Remove bookmark' : 'Bookmark finding'}
           aria-pressed={bookmark}
         >

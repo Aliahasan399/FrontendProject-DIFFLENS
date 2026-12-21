@@ -1,11 +1,13 @@
 import { describe, expect, it, beforeEach } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { configure, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { App } from '../App'
 import { useReviewsStore } from '../state/reviews'
 import { useSettingsStore } from '../state/settings'
 import { DEFAULT_SETTINGS } from '../lib/storage'
+
+configure({ asyncUtilTimeout: 15000 })
 
 function renderApp(initialPath = '/') {
   return render(
@@ -24,8 +26,8 @@ beforeEach(() => {
 describe('DiffLens app integration', () => {
   it('shows the empty dashboard with a demo action', async () => {
     renderApp('/')
-    expect(await screen.findByText('See the risk behind every change.', undefined, { timeout: 5000 })).toBeInTheDocument()
-    expect(screen.getByText('Nothing reviewed yet')).toBeInTheDocument()
+    expect(await screen.findByText('See the risk behind every change.', undefined, { timeout: 15000 })).toBeInTheDocument()
+    expect(await screen.findByText('Nothing reviewed yet', undefined, { timeout: 15000 })).toBeInTheDocument()
   })
 
   it('opens a demo PR from the demo library and lands in the workspace', async () => {

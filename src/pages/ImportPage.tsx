@@ -211,7 +211,7 @@ export function ImportPage() {
 
       <div style={{ paddingTop: 'var(--space-5)' }}>
         {tab === 'github' && (
-          <section id="import-panel-GitHub" role="tabpanel" aria-labelledby="import-tab-GitHub" className="card">
+          <section id="import-panel-github" role="tabpanel" aria-labelledby="import-tab-github" className="card">
             <div className="card-header">
               <div className="card-title">Public GitHub pull request</div>
               <span className="badge badge-info">Public repos only</span>
@@ -366,7 +366,6 @@ export function ImportPage() {
               }}
               role="button"
               tabIndex={0}
-              aria-label="Upload a .diff or .patch file"
             >
               <Upload size={18} aria-hidden />
               <span className="small"><strong>Choose a file</strong> or drag and drop a .diff / .patch here</span>
