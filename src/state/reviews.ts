@@ -10,7 +10,7 @@ import type {
   ReviewStatus,
 } from '../lib/types'
 import { analyzePullRequest, type AnalysisStats } from '../lib/review/engine'
-import { fetchFileContent } from '../lib/github/client'
+import { fetchFileContent, fetchPullRequestCommits, GitHubError } from '../lib/github/client'
 import { loadReviews, saveReviews, type PersistedReviews } from '../lib/storage'
 
 export const DEFAULT_CHECKLIST: Omit<ChecklistItem, 'id' | 'done'>[] = [
@@ -64,6 +64,11 @@ interface ReviewsState {
   /** Fetches full file contents for a GitHub review (on demand, capped). */
   loadFileContext: (reviewId: string, filePath: string) => Promise<boolean>
   loadAllFileContext: (reviewId: string, maxFiles?: number) => Promise<number>
+  /**
+   * Re-fetch the commit list for a GitHub review. Returns the refresh outcome;
+   * on failure the previously stored commits are kept.
+   */
+  refreshCommits: (reviewId: string) => Promise<{ ok: boolean; error?: string; added?: number }>
   dismissSaveError: () => void
 }
 
@@ -307,6 +312,39 @@ export const useReviewsStore = create<ReviewsState>((set, get) => ({
     const reviews = { ...get().reviews, [reviewId]: record }
     set({ reviews, lastSaveError: persist({ reviews, queue: get().queue, activity: get().activity }) })
     return true
+  },
+
+  refreshCommits: async (reviewId) => {
+    const existing = get().reviews[reviewId]
+    const pr = existing?.pullRequest
+    if (!existing || !pr || pr.source !== 'github') {
+      return { ok: false, error: 'Commit refresh is only available for GitHub imports.' }
+    }
+    try {
+      const commits = await fetchPullRequestCommits(pr.owner, pr.repo, pr.number)
+      const current = get().reviews[reviewId]
+      if (!current) return { ok: false, error: 'This review no longer exists.' }
+      const previous = current.pullRequest.commits?.length ?? 0
+      const pullRequest = { ...current.pullRequest, commits, commitsFetchedAt: new Date().toISOString() }
+      const record: ReviewRecord = { ...current, pullRequest, updatedAt: new Date().toISOString() }
+      const reviews = { ...get().reviews, [reviewId]: record }
+      const saveError = persist({ reviews, queue: get().queue, activity: get().activity })
+      set({ reviews, lastSaveError: saveError })
+      return { ok: true, added: commits.length - previous }
+    } catch (err) {
+      if (err instanceof GitHubError) {
+        const reset = err.rateLimitReset ? ` Limit resets ${new Date(err.rateLimitReset).toLocaleTimeString()}.` : ''
+        return {
+          ok: false,
+          error: err.kind === 'rate-limited'
+            ? `GitHub API rate limit reached.${reset}`
+            : err.kind === 'not-found'
+              ? 'Pull request not found. It may have been deleted or made private.'
+              : err.message,
+        }
+      }
+      return { ok: false, error: 'Could not refresh commits. Check your connection and try again.' }
+    }
   },
 
   loadAllFileContext: async (reviewId, maxFiles = 10) => {

@@ -27,8 +27,8 @@ what it deliberately does not do.
   the full file (head revision) on demand via the contents API; if the file is too large or
   the request fails, the gap stays collapsed with an error hint. Fetched file contents are
   kept in memory only and are never persisted to localStorage.
-- The timeline tab lists the PR's commits (author, date, message, short SHA) as fetched at
-  import time. Commits are not re-fetched on revisit.
+- The timeline tab lists the PR's commits (author, date, message, short SHA). A manual
+  refresh action re-fetches the list for GitHub imports (cached for 60s); the stored list is kept if the refresh fails.
 
 ## The local rule engine
 

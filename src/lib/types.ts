@@ -46,6 +46,8 @@ export interface PullRequest {
   htmlUrl: string
   files: ChangedFile[]
   commits?: PrCommit[]
+  /** When the commit list was fetched (ISO). Used by the timeline refresh affordance. */
+  commitsFetchedAt?: string
 }
 
 export type FindingCategory =

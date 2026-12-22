@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { ChangedFile, PullRequest, PrState } from '../types'
+import type { ChangedFile, PrCommit, PullRequest, PrState } from '../types'
 
 export type GitHubErrorKind =
   | 'not-found'
@@ -228,17 +228,7 @@ export async function fetchPullRequest(
   // Commits are supplementary: a failure here must not fail the import.
   let commits: PullRequest['commits']
   try {
-    const rawCommits = await apiGet(`/repos/${owner}/${repo}/pulls/${number}/commits?per_page=50`, signal, (data) => {
-      const parsed = z.array(commitSchema).safeParse(data)
-      return parsed.success ? parsed.data : []
-    })
-    commits = rawCommits.map((c) => ({
-      sha: c.sha,
-      message: (c.commit.message ?? '').split('\n')[0] ?? '',
-      author: c.commit.author?.name ?? 'unknown',
-      date: c.commit.author?.date ?? c.commit.committer?.date ?? '',
-      htmlUrl: c.html_url,
-    }))
+    commits = await fetchPullRequestCommits(owner, repo, number, signal)
   } catch {
     commits = undefined
   }
@@ -264,11 +254,37 @@ export async function fetchPullRequest(
     htmlUrl: prJson.html_url,
     files,
     commits,
+    commitsFetchedAt: commits ? new Date().toISOString() : undefined,
   }
 
   const result: PullRequestResult = { pullRequest, filesTruncated: truncated }
   cacheSet(key, result)
   return result
+}
+
+/**
+ * Fetches the commit list for a pull request (most recent last, per the API).
+ * Cached for 60s like other GETs; throws GitHubError on failure so callers can
+ * decide how to degrade (import keeps the PR without commits; manual refresh
+ * surfaces the error).
+ */
+export async function fetchPullRequestCommits(
+  owner: string,
+  repo: string,
+  number: number,
+  signal?: AbortSignal,
+): Promise<PrCommit[]> {
+  const rawCommits = await apiGet(`/repos/${owner}/${repo}/pulls/${number}/commits?per_page=100`, signal, (data) => {
+    const parsed = z.array(commitSchema).safeParse(data)
+    return parsed.success ? parsed.data : []
+  }, `commits:${owner}/${repo}#${number}`)
+  return rawCommits.map((c) => ({
+    sha: c.sha,
+    message: (c.commit.message ?? '').split('\n')[0] ?? '',
+    author: c.commit.author?.name ?? 'unknown',
+    date: c.commit.author?.date ?? c.commit.committer?.date ?? '',
+    htmlUrl: c.html_url,
+  }))
 }
 
 function normalizeStatus(status: string): ChangedFile['status'] {

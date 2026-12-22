@@ -47,6 +47,7 @@ export function WorkspacePage() {
   const reanalyze = useReviewsStore((s) => s.reanalyze)
   const enqueue = useReviewsStore((s) => s.enqueue)
   const loadFileContext = useReviewsStore((s) => s.loadFileContext)
+  const refreshCommits = useReviewsStore((s) => s.refreshCommits)
   const activity = useReviewsStore((s) => s.activity)
   const settings = useSettingsStore((s) => s.settings)
   const setDiffMode = useSettingsStore((s) => s.setDiffMode)
@@ -67,6 +68,8 @@ export function WorkspacePage() {
   const [noteDraft, setNoteDraft] = useState('')
   const [checkDraft, setCheckDraft] = useState('')
   const [exportOpen, setExportOpen] = useState(false)
+  const [commitsRefreshing, setCommitsRefreshing] = useState(false)
+  const [commitsError, setCommitsError] = useState<string | null>(null)
   const isNarrow = useMediaQuery('(max-width: 640px)')
 
   useEffect(() => {
@@ -202,6 +205,18 @@ export function WorkspacePage() {
         : 'Could not re-run analysis',
       stats ? 'success' : 'error',
     )
+  }
+
+  const doRefreshCommits = async () => {
+    setCommitsRefreshing(true)
+    setCommitsError(null)
+    const result = await refreshCommits(decodedId)
+    setCommitsRefreshing(false)
+    if (result.ok) {
+      toast(result.added && result.added > 0 ? `Commit list refreshed: ${result.added} new commit${result.added === 1 ? '' : 's'}` : 'Commit list is up to date', 'success')
+    } else {
+      setCommitsError(result.error ?? 'Could not refresh commits.')
+    }
   }
 
   const copyMarkdown = async () => {
@@ -691,30 +706,56 @@ export function WorkspacePage() {
               </div>
             ))}
           </div>
-          {pr.commits && pr.commits.length > 0 && (
+          {(pr.source === 'github' || (pr.commits && pr.commits.length > 0)) && (
             <div style={{ marginTop: 'var(--space-5)' }}>
-              <h3 className="section-title">Commits in this pull request ({pr.commits.length})</h3>
-              <div className="timeline">
-                {pr.commits.slice(-10).reverse().map((commit) => (
-                  <div key={commit.sha} className="timeline-item">
-                    <span className="timeline-dot"><GitCommitHorizontal size={9} aria-hidden /></span>
-                    <div className="timeline-body">
-                      <div className="timeline-title">
-                        {commit.htmlUrl ? (
-                          <a href={commit.htmlUrl} target="_blank" rel="noopener noreferrer">{commit.message}</a>
-                        ) : (
-                          commit.message
-                        )}
-                      </div>
-                      <div className="timeline-time">
-                        {commit.author}{commit.date ? ` · ${formatDateTime(commit.date)}` : ''} · <span className="mono">{commit.sha.slice(0, 7)}</span>
-                      </div>
-                    </div>
+              <div className="row-between" style={{ marginBottom: 'var(--space-2)', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
+                <h3 className="section-title" style={{ marginBottom: 0 }}>Commits in this pull request{pr.commits ? ` (${pr.commits.length})` : ''}</h3>
+                {pr.source === 'github' && (
+                  <div className="row" style={{ gap: 'var(--space-2)', alignItems: 'center' }}>
+                    {pr.commitsFetchedAt && (
+                      <span className="xs faint">Fetched {relativeTime(pr.commitsFetchedAt)}</span>
+                    )}
+                    <button
+                      className="btn btn-ghost btn-sm"
+                      onClick={() => void doRefreshCommits()}
+                      disabled={commitsRefreshing}
+                      aria-label="Refresh commit list"
+                    >
+                      {commitsRefreshing
+                        ? <><Loader2 size={12} className="spinner" aria-hidden /> Refreshing…</>
+                        : <><RefreshCw size={12} aria-hidden /> Refresh</>}
+                    </button>
                   </div>
-                ))}
+                )}
               </div>
-              {pr.commits.length > 10 && (
-                <p className="xs faint" style={{ marginTop: 6 }}>Showing the 10 most recent of {pr.commits.length} commits.</p>
+              {commitsError && <p className="field-error" role="alert" style={{ marginBottom: 'var(--space-2)' }}>{commitsError}</p>}
+              {pr.commits && pr.commits.length > 0 ? (
+                <>
+                  <div className="timeline">
+                    {pr.commits.slice(-10).reverse().map((commit) => (
+                      <div key={commit.sha} className="timeline-item">
+                        <span className="timeline-dot"><GitCommitHorizontal size={9} aria-hidden /></span>
+                        <div className="timeline-body">
+                          <div className="timeline-title">
+                            {commit.htmlUrl ? (
+                              <a href={commit.htmlUrl} target="_blank" rel="noopener noreferrer">{commit.message}</a>
+                            ) : (
+                              commit.message
+                            )}
+                          </div>
+                          <div className="timeline-time">
+                            {commit.author}{commit.date ? ` · ${formatDateTime(commit.date)}` : ''} · <span className="mono">{commit.sha.slice(0, 7)}</span>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  {pr.commits.length > 10 && (
+                    <p className="xs faint" style={{ marginTop: 6 }}>Showing the 10 most recent of {pr.commits.length} commits.</p>
+                  )}
+                </>
+              ) : (
+                <p className="small faint">No commit data. Use Refresh to fetch the list from GitHub.</p>
               )}
             </div>
           )}

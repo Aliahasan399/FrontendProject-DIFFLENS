@@ -49,7 +49,7 @@ network requests are to the public GitHub REST API when a user imports a pull re
 1. **Import** (`ImportPage`): GitHub URL → `parseGitHubPrUrl` → `fetchPullRequest` → normalized `PullRequest` (metadata, files, and the PR's commit list for the workspace timeline); or a demo PR; or a patch parsed with `parseUnifiedDiff`. The import screen also polls `/rate_limit` to show the live anonymous quota.
 2. **Analyze**: `useReviewsStore.startReview(pr)` runs `analyzePullRequest`, which returns `{ findings, stats }`.
 3. **Persist**: the `ReviewRecord` (PR, findings, checklist, notes, bookmarks, timings) is written to `localStorage` under `difflens.reviews.v2`.
-4. **Workspace** (`WorkspacePage`): renders the record; all mutations (finding status, notes, bookmarks, checklist, review status) go through the store and are persisted. Expanding an unchanged region in the diff calls `loadFileContext`, which fetches the head file once per review and keeps it in memory for the session; the timeline tab lists the PR commits captured at import time.
+4. **Workspace** (`WorkspacePage`): renders the record; all mutations (finding status, notes, bookmarks, checklist, review status) go through the store and are persisted. Expanding an unchanged region in the diff calls `loadFileContext`, which fetches the head file once per review and keeps it in memory for the session; the timeline tab lists the PR commits captured at import time, with a manual refresh action (GitHub imports only) that re-fetches the commit list; failures keep the stored list and surface an inline error.
 5. **Report**: `buildMarkdownReport` / `buildJsonReport` generate summaries from the stored record only.
 
 ## Key decisions
