@@ -154,7 +154,7 @@ export const useReviewsStore = create<ReviewsState>((set, get) => ({
       analysisRules: stats.rulesRun,
     }
     const reviews = { ...get().reviews, [reviewId]: record }
-    const activity = [event('analysis-run', `Re-ran analysis on ${reviewId} (${merged.length} findings)`), ...get().activity].slice(0, 200)
+    const activity = [event('analysis-run', `Re-ran analysis on ${reviewId} (${merged.length === 1 ? '1 finding' : `${merged.length} findings`})`), ...get().activity].slice(0, 200)
     set({ reviews, activity, lastSaveError: persist({ reviews, queue: get().queue, activity }) })
     return stats
   },

@@ -1,4 +1,4 @@
-﻿import type { CodeLanguage } from '../../lib/review/language'
+﻿import type { HighlightLanguage } from '../../lib/review/language'
 
 export interface Token {
   text: string
@@ -19,7 +19,7 @@ const PY_KEYWORDS = new Set([
   'None', 'True', 'False', 'and', 'or', 'not', 'is', 'global', 'nonlocal', 'assert', 'del', 'elif',
 ])
 
-const KEYWORDS_BY_LANG: Partial<Record<CodeLanguage, Set<string>>> = {
+const KEYWORDS_BY_LANG: Partial<Record<HighlightLanguage, Set<string>>> = {
   javascript: JS_KEYWORDS,
   typescript: JS_KEYWORDS,
   jsx: JS_KEYWORDS,
@@ -32,7 +32,7 @@ const KEYWORDS_BY_LANG: Partial<Record<CodeLanguage, Set<string>>> = {
  * It is intentionally simple: strings and comments win over keywords,
  * and unknown languages fall back to plain text.
  */
-export function tokenizeLine(line: string, lang: CodeLanguage): Token[] {
+export function tokenizeLine(line: string, lang: HighlightLanguage): Token[] {
   const keywords = KEYWORDS_BY_LANG[lang]
   if (!keywords) {
     if (lang === 'json') return tokenizeJsonLike(line)

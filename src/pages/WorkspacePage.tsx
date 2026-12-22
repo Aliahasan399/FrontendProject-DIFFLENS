@@ -214,7 +214,7 @@ export function WorkspacePage() {
     setReanalyzing(false)
     toast(
       stats
-        ? `Analysis complete in ${formatMs(stats.durationMs)}: ${stats.filesInspected} files, ${stats.rulesRun} rule executions`
+        ? `Analysis complete in ${formatMs(stats.durationMs)}: ${stats.filesInspected === 1 ? '1 file' : `${stats.filesInspected} files`}, ${stats.rulesRun} rule executions`
         : 'Could not re-run analysis',
       stats ? 'success' : 'error',
     )
@@ -295,7 +295,7 @@ export function WorkspacePage() {
           <span className="meta-item">by <strong style={{ color: 'var(--text-secondary)' }}>{pr.author}</strong></span>
           <span className="meta-item"><span className="branch-pill">{pr.headBranch}</span> → <span className="branch-pill">{pr.baseBranch}</span></span>
           <span className="meta-item">updated {relativeTime(pr.updatedAt)}</span>
-          <span className="meta-item">{pr.changedFiles} files</span>
+          <span className="meta-item">{pr.changedFiles === 1 ? '1 file' : `${pr.changedFiles} files`}</span>
           <span className="meta-item" style={{ color: 'var(--accent)' }}>+{pr.additions}</span>
           <span className="meta-item" style={{ color: 'var(--danger)' }}>-{pr.deletions}</span>
         </div>
@@ -704,7 +704,7 @@ export function WorkspacePage() {
               <div className="timeline-item">
                 <span className="timeline-dot"><Play size={9} aria-hidden /></span>
                 <div className="timeline-body">
-                  <div className="timeline-title">Local analysis ran: {findings.length} findings, {formatMs(review.analysisMs)}</div>
+                  <div className="timeline-title">Local analysis ran: {findings.length === 1 ? '1 finding' : `${findings.length} findings`}, {formatMs(review.analysisMs)}</div>
                   <div className="timeline-time">{formatDateTime(review.analysisRanAt)}</div>
                 </div>
               </div>
@@ -787,6 +787,10 @@ export function WorkspacePage() {
             </div>
           </div>
           <div className="card">
+            <div className="row-between" style={{ marginBottom: 'var(--space-2)' }}>
+              <span className="section-title" style={{ marginBottom: 0 }}>Markdown source</span>
+              <span className="xs faint">Copy or download for a formatted render</span>
+            </div>
             <pre style={{ margin: 0, whiteSpace: 'pre-wrap', fontFamily: 'var(--font-mono)', fontSize: 'var(--text-xs)', lineHeight: 1.7 }}>
               {buildMarkdownReport(review)}
             </pre>

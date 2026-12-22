@@ -61,7 +61,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
         id: `r-${review.id}`,
         kind: 'review',
         title: pr.title,
-        subtitle: `${pr.owner}/${pr.repo} #${pr.number} - ${review.findings.length} findings`,
+        subtitle: `${pr.owner}/${pr.repo} #${pr.number} - ${review.findings.length === 1 ? '1 finding' : `${review.findings.length} findings`}`,
         to: `/reviews/${encodeURIComponent(review.id)}`,
       })
       const seen = new Set<string>()

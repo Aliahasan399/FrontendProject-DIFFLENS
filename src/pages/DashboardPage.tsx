@@ -192,13 +192,13 @@ export function DashboardPage() {
                           <span className="sep">·</span>
                           <span>{review.pullRequest.author}</span>
                           <span className="sep">·</span>
-                          <span>{review.pullRequest.changedFiles} files</span>
+                          <span>{review.pullRequest.changedFiles === 1 ? '1 file' : `${review.pullRequest.changedFiles} files`}</span>
                           <span className="sep">·</span>
                           <span>{relativeTime(review.updatedAt)}</span>
                         </div>
                       </div>
                       <div className="row" style={{ gap: 6, flexShrink: 0 }}>
-                        <span className="badge">{review.findings.length} findings</span>
+                        <span className="badge">{review.findings.length === 1 ? '1 finding' : `${review.findings.length} findings`}</span>
                         <span className={`badge badge-${risk.level.tone === 'ok' ? 'ok' : risk.level.tone === 'danger' ? 'danger' : risk.level.tone === 'warning' ? 'warn' : 'info'}`}>{risk.level.label}</span>
                       </div>
                     </Link>

@@ -4,7 +4,7 @@ import type { ChangedFile, ReviewFinding } from '../../lib/types'
 import { parsePatch } from '../../lib/diff/parse'
 import type { DiffHunk, DiffLine } from '../../lib/diff/types'
 import { computeHunkGaps, gapToLines, type HunkGaps, type UnchangedGap } from '../../lib/diff/context'
-import { languageFromPath } from '../../lib/review/language'
+import { highlightLanguageFromPath, type HighlightLanguage } from '../../lib/review/language'
 import { tokenizeLine } from './highlight'
 import { useToast } from '../ui/toast-context'
 
@@ -163,7 +163,7 @@ function parsedHunksText(parsed: { hunks: DiffHunk[] }): string {
     .join('\n')
 }
 
-function CodeLineContent({ content, language }: { content: string; language: ReturnType<typeof languageFromPath> }) {
+function CodeLineContent({ content, language }: { content: string; language: HighlightLanguage }) {
   const tokens = useMemo(() => tokenizeLine(content, language), [content, language])
   return (
     <>
@@ -195,7 +195,7 @@ export function DiffViewer({
 }: DiffViewerProps) {
   const { toast } = useToast()
   const parsed = useMemo(() => (file.patch ? parsePatch(file.patch, file.filename) : null), [file])
-  const language = useMemo(() => languageFromPath(file.filename), [file.filename])
+  const language = useMemo(() => highlightLanguageFromPath(file.filename), [file.filename])
   const [expanded, setExpanded] = useState<Set<string>>(new Set())
   const gaps = useMemo(
     () => (parsed ? computeHunkGaps(parsed, fileContext, file.status === 'removed') : null),
@@ -382,7 +382,10 @@ export function DiffViewer({
       return (
         <tr className="diff-gap-row">
           <td colSpan={colSpan} className="diff-gap-cell">
-            <span className="diff-gap-static">{label} · full file view available for GitHub imports</span>
+            <span className="diff-gap-static">
+              <UnfoldVertical size={11} aria-hidden style={{ verticalAlign: '-1px', marginRight: 5 }} />
+              {label} · full file view available for GitHub imports
+            </span>
           </td>
         </tr>
       )
@@ -422,7 +425,7 @@ export function DiffViewer({
     const hidden = row.hiddenLines ?? []
     return (
       <tr key={row.key} className="diff-collapsed-row">
-        <td colSpan={mode === 'split' ? 1 : 3} className="diff-collapsed-cell">
+        <td colSpan={mode === 'split' ? 1 : 2} className="diff-collapsed-cell">
           <button className="diff-expand" onClick={() => expandCollapse(row.key)} aria-expanded={isExpanded}>
             {isExpanded ? <ChevronDown size={12} aria-hidden /> : <ChevronRight size={12} aria-hidden />}
             {isExpanded ? 'Collapse' : `${row.hiddenCount} unchanged lines`}
@@ -431,8 +434,8 @@ export function DiffViewer({
             <div className="diff-expanded-lines">
               {hidden.map((line, index) => (
                 <div key={index} className="diff-expanded-line">
-                  <span className="diff-lineno">{line.oldLine ?? ''}</span>
-                  <span className="diff-lineno">{line.newLine ?? ''}</span>
+                  <span className="diff-lineno">Old {line.oldLine ?? ''}</span>
+                  <span className="diff-lineno">New {line.newLine ?? ''}</span>
                   <code className="diff-code"><CodeLineContent content={line.content} language={language} /></code>
                 </div>
               ))}
@@ -601,20 +604,22 @@ export function DiffViewer({
                 if (row.kind === 'hunk') {
                   return (
                     <tr key={row.key} className="diff-hunk-row">
-                      <td colSpan={3} className="diff-hunk-cell">{row.hunkHeader}</td>
+                      <td colSpan={2} className="diff-hunk-cell">{row.hunkHeader}</td>
                     </tr>
                   )
                 }
                 if (row.kind === 'collapsed') return renderCollapsed(row)
-                if (row.kind === 'gap') return row.gap ? renderGap(row.gap, 3) : null
-                if (row.kind === 'gap-note') return renderGapNote(row.note ?? '', 3)
+                if (row.kind === 'gap') return row.gap ? renderGap(row.gap, 2) : null
+                if (row.kind === 'gap-note') return renderGapNote(row.note ?? '', 2)
                 const line = row.line!
                 const number = line.newLine ?? line.oldLine
                 const highlightMatch = findQuery.trim() !== '' && line.content.toLowerCase().includes(findQuery.trim().toLowerCase())
                 return (
                   <tr key={row.key} className={line.type === 'added' ? 'line-add' : line.type === 'removed' ? 'line-del' : ''}>
-                    <td className="diff-lineno-cell">{line.oldLine ?? ''}</td>
-                    <td className="diff-lineno-cell">{line.newLine ?? ''}</td>
+                    <td className="diff-lineno-cell dual">
+                      <span className="diff-lineno" aria-label="old line">{line.oldLine ?? ''}</span>
+                      <span className="diff-lineno" aria-label="new line">{line.newLine ?? ''}</span>
+                    </td>
                     <td className={`diff-cell${highlightMatch ? ' find-hit' : ''}`} data-line={number ?? undefined}>
                       <span className="diff-marker-slot">{renderMarker(line, 'right')}</span>
                       <code className="diff-code">

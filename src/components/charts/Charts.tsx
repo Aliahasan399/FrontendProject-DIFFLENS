@@ -29,17 +29,21 @@ const tooltipStyle = {
   color: 'var(--text)',
 }
 
-function ChartFrame({ title, summary, children, height = 180 }: {
+function ChartFrame({ title, summary, children, height = 180, showTitle = true }: {
   title: string
   summary: string
   children: React.ReactNode
   height?: number
+  /** Hide the visible caption when a surrounding card already carries the title. */
+  showTitle?: boolean
 }) {
   return (
     <div style={{ minWidth: 0 }}>
-      <div className="row-between" style={{ marginBottom: 4 }}>
-        <span className="small" style={{ fontWeight: 550 }}>{title}</span>
-      </div>
+      {showTitle && (
+        <div className="row-between" style={{ marginBottom: 4 }}>
+          <span className="small" style={{ fontWeight: 550 }}>{title}</span>
+        </div>
+      )}
       <div role="img" aria-label={summary} style={{ height }}>
         {children}
       </div>
@@ -99,7 +103,7 @@ export function CategoryBarChart({ data }: { data: { category: FindingCategory; 
 export function ActivityAreaChart({ data }: { data: { day: string; reviews: number; findings: number }[] }) {
   const summary = `Activity over the last ${data.length} days: ${data.reduce((s, d) => s + d.reviews, 0)} reviews, ${data.reduce((s, d) => s + d.findings, 0)} findings recorded.`
   return (
-    <ChartFrame title="Review activity" summary={summary}>
+    <ChartFrame title="Review activity" summary={summary} showTitle={false}>
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -18 }}>
           <defs>
@@ -135,16 +139,30 @@ export function ResolutionDonut({ resolved, open }: { resolved: number; open: nu
   ]
   return (
     <ChartFrame title="Resolved vs unresolved" summary={summary}>
-      <ResponsiveContainer width="100%" height="100%">
-        <PieChart>
-          <Tooltip contentStyle={tooltipStyle} />
-          <Pie data={data} dataKey="value" nameKey="name" innerRadius="62%" outerRadius="88%" paddingAngle={2} stroke="none">
-            {data.map((d) => (
-              <Cell key={d.name} fill={d.color} />
-            ))}
-          </Pie>
-        </PieChart>
-      </ResponsiveContainer>
+      {total === 0 ? (
+        <div style={{ display: 'grid', placeItems: 'center', height: '100%' }}>
+          <span className="small faint">No findings to resolve yet</span>
+        </div>
+      ) : (
+        <div style={{ position: 'relative', height: '100%' }}>
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart>
+              <Tooltip contentStyle={tooltipStyle} />
+              <Pie data={data} dataKey="value" nameKey="name" innerRadius="62%" outerRadius="88%" paddingAngle={2} stroke="none">
+                {data.map((d) => (
+                  <Cell key={d.name} fill={d.color} />
+                ))}
+              </Pie>
+            </PieChart>
+          </ResponsiveContainer>
+          <div aria-hidden style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', pointerEvents: 'none' }}>
+            <div style={{ textAlign: 'center' }}>
+              <div style={{ fontSize: 'var(--text-lg)', fontWeight: 600 }}>{Math.round((resolved / total) * 100)}%</div>
+              <div className="xs faint">resolved</div>
+            </div>
+          </div>
+        </div>
+      )}
     </ChartFrame>
   )
 }

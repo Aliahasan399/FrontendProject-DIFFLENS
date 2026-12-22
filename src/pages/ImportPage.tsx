@@ -83,7 +83,7 @@ export function ImportPage() {
   const openReview = useCallback(
     (pr: PullRequest) => {
       const { reviewId, findings, stats } = startReview(pr)
-      toast(`Imported ${pr.owner}/${pr.repo} #${pr.number}: ${findings} findings in ${stats.durationMs} ms`, 'success')
+      toast(`Imported ${pr.owner}/${pr.repo} #${pr.number}: ${findings === 1 ? '1 finding' : `${findings} findings`} in ${stats.durationMs} ms`, 'success')
       navigate(`/reviews/${encodeURIComponent(reviewId)}`)
     },
     [navigate, startReview, toast],
@@ -361,7 +361,7 @@ export function ImportPage() {
                 <button key={pr.id} className="demo-card" onClick={() => loadDemo(pr.id)}>
                   <div className="row-between">
                     <span className="xs mono faint">{pr.owner}/{pr.repo} #{pr.number}</span>
-                    <span className="badge">{pr.files.length} files</span>
+                    <span className="badge">{pr.files.length === 1 ? '1 file' : `${pr.files.length} files`}</span>
                   </div>
                   <div className="demo-card-title">{pr.title}</div>
                   <p className="xs muted" style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
@@ -488,7 +488,7 @@ function RecentImports() {
             <div className="list-item-meta">
               <span>{r.pullRequest.owner}/{r.pullRequest.repo} #{r.pullRequest.number}</span>
               <span className="sep">·</span>
-              <span>{r.findings.length} findings</span>
+              <span>{r.findings.length === 1 ? '1 finding' : `${r.findings.length} findings`}</span>
               <span className="sep">·</span>
               <span>{formatDate(r.addedAt)}</span>
             </div>

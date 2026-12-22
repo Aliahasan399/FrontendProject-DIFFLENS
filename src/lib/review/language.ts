@@ -56,3 +56,32 @@ export function languageFromPath(path: string): CodeLanguage {
 export function isJsLike(lang: CodeLanguage): boolean {
   return lang === 'javascript' || lang === 'typescript' || lang === 'jsx' || lang === 'tsx'
 }
+
+/**
+ * Language family used for diff highlighting. Extends the guarded type union
+ * above with common source extensions that are safe to tokenise as plain text.
+ */
+export type HighlightLanguage =
+  | CodeLanguage
+  | 'yml'
+  | 'bash'
+  | 'sql'
+  | 'xml'
+  | 'toml'
+
+const EXTRA_HIGHLIGHT: Record<string, HighlightLanguage> = {
+  sql: 'sql',
+  xml: 'xml',
+  svg: 'xml',
+  toml: 'toml',
+  yml: 'yml',
+  bash: 'bash',
+  zsh: 'bash',
+}
+
+export function highlightLanguageFromPath(path: string): HighlightLanguage {
+  const idx = path.lastIndexOf('.')
+  if (idx < 0) return 'text'
+  const ext = path.slice(idx + 1).toLowerCase()
+  return EXTRA_HIGHLIGHT[ext] ?? languageFromPath(path)
+}
