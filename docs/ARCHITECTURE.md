@@ -41,7 +41,7 @@ network requests are to the public GitHub REST API when a user imports a pull re
 | `src/lib/storage.ts` | Versioned localStorage persistence (schema v2), migration from v1, validation on load, quota-aware save result, export/import payloads. |
 | `src/state/reviews.ts` | Zustand store owning reviews, queue and activity; every mutation persists. `loadFileContext` fetches a file's full text on demand and keeps it in memory only (it is stripped from the localStorage snapshot to stay within quota). |
 | `src/state/settings.ts` | Zustand store for theme, code font size, default diff mode, motion and onboarding. |
-| `src/components/diff/DiffViewer.tsx` | Custom side-by-side and unified renderer over parsed hunks, with collapsed unchanged regions, expandable inter-hunk gaps (counts without a file fetch; full expansion once the head file is loaded), find-in-file, synchronized scrolling, finding markers and copy actions. |
+| `src/components/diff/DiffViewer.tsx` | Custom side-by-side and unified renderer over parsed hunks, with collapsed unchanged regions, expandable inter-hunk gaps (counts without a file fetch; full expansion once the head file is loaded), long lines wrapped inside the cell, a single combined old/new line-number gutter in unified mode, find-in-file, synchronized scrolling, finding markers and copy actions. |
 | `src/components/diff/highlight.ts` | Lightweight per-line tokenizer for JS/TS/JSX/TSX/Python/JSON/CSS; falls back to plain text. |
 
 ## Data flow
@@ -63,3 +63,6 @@ network requests are to the public GitHub REST API when a user imports a pull re
   interface.
 - **Local persistence over a backend**: localStorage with a schema version and an explicit
   migration function.
+- **No row virtualization (known limit)**: the viewer renders every row of the parsed hunks; import
+  caps (300 files) and gap caps (400 expanded lines) bound the worst case. Row windowing is the
+  first planned scaling improvement.

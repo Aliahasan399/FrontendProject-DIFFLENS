@@ -49,3 +49,12 @@ what it deliberately does not do.
 - Nothing is uploaded. The only network requests are to `api.github.com` (when importing a
   GitHub PR) and Google Fonts (if reachable; the app falls back to system fonts).
 - Imported code is rendered as text; nothing is executed or injected as HTML.
+
+## Diff viewer scaling
+
+- The diff viewer renders every row of the parsed hunks; there is no row virtualization yet.
+  Imports are capped at 300 files and gaps at 400 expanded lines, so the worst case is bounded
+  but very large files will still render slowly. Row windowing is the first planned improvement.
+- Syntax highlighting is a per-line tokenizer for JS/TS/JSX/TSX, Python, JSON and CSS; other
+  languages fall back to plain text.
+- Long lines wrap inside their cell (soft wrap) rather than scrolling horizontally.
