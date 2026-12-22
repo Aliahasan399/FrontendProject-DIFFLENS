@@ -135,7 +135,7 @@ export function DashboardPage() {
         </div>
       </div>
 
-      <div className="stat-grid" style={{ marginBottom: 'var(--space-4)' }}>
+      <div className="stat-grid four" style={{ marginBottom: 'var(--space-4)' }}>
         <div className="stat">
           <span className="stat-label"><GitPullRequest size={12} aria-hidden /> Reviews</span>
           <span className="stat-value">{stats.total}</span>

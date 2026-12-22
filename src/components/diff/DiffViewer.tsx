@@ -597,7 +597,7 @@ export function DiffViewer({
         </div>
       ) : (
         <div className="diff-unified" ref={unifiedPane} style={{ fontSize }} tabIndex={0} aria-label="Unified diff">
-          <table className="diff-table">
+          <table className="diff-table unified-table">
             <caption className="sr-only">Unified diff for {file.filename}</caption>
             <tbody>
               {unifiedRows.map((row) => {

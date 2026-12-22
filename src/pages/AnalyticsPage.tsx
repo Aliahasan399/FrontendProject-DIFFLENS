@@ -48,7 +48,7 @@ export function AnalyticsPage() {
         </div>
       </div>
 
-      <div className="stat-grid" style={{ marginBottom: 'var(--space-4)' }}>
+      <div className="stat-grid four" style={{ marginBottom: 'var(--space-4)' }}>
         <div className="stat"><span className="stat-label">Findings total</span><span className="stat-value">{findings.length}</span><span className="stat-hint">{resolved} resolved</span></div>
         <div className="stat"><span className="stat-label">Average analysis time</span><span className="stat-value" style={{ fontSize: 'var(--text-xl)' }}>{formatMs(avg)}</span><span className="stat-hint">local engine only</span></div>
         <div className="stat"><span className="stat-label">Lines added</span><span className="stat-value accent" style={{ fontSize: 'var(--text-xl)' }}>+{changeData.additions}</span></div>
