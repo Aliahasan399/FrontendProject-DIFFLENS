@@ -63,7 +63,7 @@ function NotFound() {
     <div className="empty">
       <div className="empty-title">Page not found</div>
       <p className="empty-text">That route does not exist in DiffLens.</p>
-      <a className="btn" href="/">Back to overview</a>
+      <a className="btn" href={import.meta.env.BASE_URL}>Back to overview</a>
     </div>
   )
 }

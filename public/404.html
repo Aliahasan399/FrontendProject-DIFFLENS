@@ -2,12 +2,22 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <title>Redirecting…</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Redirecting… · DiffLens</title>
     <script>
-      // GitHub Pages SPA fallback: store the path and redirect to the app root.
-      var l = window.location;
-      l.replace(l.protocol + '//' + l.hostname + (l.port ? ':' + l.port : '') + '/?p=' + encodeURIComponent(l.pathname + l.search + l.hash));
+      // GitHub Pages has no server rewrites: unknown paths get this file.
+      // Hand the original path to the app root as ?p=…; main.tsx restores it
+      // (stripping the /FrontendProject-DIFFLENS/ base) before the router mounts.
+      (function () {
+        var l = window.location;
+        var base = '/FrontendProject-DIFFLENS/';
+        var p = l.pathname;
+        if (p.indexOf(base) === 0) p = '/' + p.slice(base.length);
+        l.replace(l.origin + base + '?p=' + encodeURIComponent(p + l.search + l.hash));
+      })();
     </script>
   </head>
-  <body></body>
+  <body>
+    <p>Redirecting to DiffLens… <a href="/FrontendProject-DIFFLENS/">Open DiffLens</a></p>
+  </body>
 </html>

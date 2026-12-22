@@ -158,7 +158,11 @@ pnpm build      # production build into dist/
 pnpm preview    # serve the production build
 ```
 
-Hosting: the build is a static site; configure an SPA fallback (rewrite all paths to `index.html`). `vercel.json` and `public/_redirects` / `404.html` are included as examples.
+## Live demo
+
+DiffLens is deployed to GitHub Pages: **https://aliahasan399.github.io/FrontendProject-DIFFLENS/**
+
+The build is configured for the `/FrontendProject-DIFFLENS/` base path (Vite `base`, router basename and a base-aware `404.html` deep-link fallback). Pushes to `main` run the **Deploy DiffLens to GitHub Pages** workflow (typecheck → lint → test → build → deploy). See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the workflow, verification checklist, limitations and rollback steps. `vercel.json` and `public/_redirects` provide equivalent rewrites for other static hosts.
 
 ## Known limitations
 
