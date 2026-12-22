@@ -17,7 +17,7 @@ network requests are to the public GitHub REST API when a user imports a pull re
 │    reviews.ts  settings.ts                  url.ts  client.ts                     │
 │            │                                                  │                   │
 │            ▼                                                  ▼                   │
-│  lib/review/engine.ts ──► rules.ts (22 rules)        api.github.com (public)     │
+│  lib/review/engine.ts ──► rules.ts (23 rules)        api.github.com (public)     │
 │            │                                                                      │
 │            ▼                                                                      │
 │  lib/review/risk.ts   lib/report.ts   lib/storage.ts   lib/diff/parse.ts           │
@@ -33,7 +33,7 @@ network requests are to the public GitHub REST API when a user imports a pull re
 | `src/lib/diff/context.ts` | Computes the unchanged gaps around and between hunks (before/between/after) from hunk line ranges, and slices full-file content into those gaps for expansion. Gaps for deleted files are omitted (the diff already shows the whole file). |
 | `src/lib/github/url.ts` | Validates PR URLs and manual owner/repo/number fields. |
 | `src/lib/github/client.ts` | GitHub REST client. Uses `pulls/{n}`, `pulls/{n}/files` (paginated) and `pulls/{n}/commits`, an in-memory 60s cache, 15s request timeout, AbortController support, and a typed `GitHubError` (`not-found`, `forbidden`, `rate-limited`, `network`, `validation`, `http`). Responses are validated with Zod before normalization. Also exposes `fetchRateLimit` (live anonymous quota for the import screen) and `fetchFileContent` (full file text via the contents API, used to expand unchanged regions; kept in memory only). |
-| `src/lib/review/rules.ts` | 22 deterministic rules with id, name, category, default severity, supported languages, description and limitation. |
+| `src/lib/review/rules.ts` | 23 deterministic rules with id, name, category, default severity, supported languages, description and limitation. |
 | `src/lib/review/engine.ts` | Runs applicable rules over added lines per file, deduplicates by content hash, sorts by severity, and measures its own execution time with `performance.now()`. |
 | `src/lib/review/provider.ts` | `ReviewProvider` interface with the `LocalRuleEngineProvider` implementation and a documented extension point for a future backend AI provider. |
 | `src/lib/review/risk.ts` | Triage risk score: `min(100, Σ severity weight)` with blocker 40, high 15, medium 6, low 2, info 0. False positives are excluded. |

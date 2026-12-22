@@ -17,7 +17,7 @@ Reviewing pull requests means answering a lot of questions quickly: what changed
 - **Manual patch import** — upload `.diff` / `.patch` or paste unified diff text, with a live preview.
 - **Diff visualizer** — side-by-side and unified views, exact old/new line numbers from the diff, hunk headers, collapse/expand unchanged lines, expand/collapse the gaps between hunks (full file fetched on demand from GitHub for GitHub imports), find-in-file, line markers for findings, copy file path and diff content.
 - **File explorer** — filter by status or "with findings", per-file finding counts and +/− stats.
-- **Local review engine** — 22 deterministic rules across security, performance, reliability, bug risk, maintainability and style. Every finding includes evidence, why it matters, a suggestion, a rule id, and a confidence level.
+- **Local review engine** — 23 deterministic rules across security, performance, reliability, bug risk, maintainability and style. Every finding includes evidence, why it matters, a suggestion, a rule id, and a confidence level.
 - **Transparent risk score** — documented severity weights (blocker 40, high 15, medium 6, low 2, info 0), capped at 100, with a visible breakdown. It is a triage indicator, not a failure probability.
 - **Inline findings** — markers on the changed lines, a findings panel, and a detail view with statuses (addressed, resolved, false positive, save for later), notes and bookmarks.
 - **Review workflow** — review status, customizable checklist, notes, queue, history, focus mode.
@@ -71,7 +71,7 @@ src/
     diff/parse.ts         unified-diff parser -> files -> hunks -> lines with old/new line numbers
     github/url.ts         PR URL + manual field validation
     github/client.ts      GitHub REST client: pagination, rate-limit detection, zod validation, cache
-    review/rules.ts       the 22 deterministic rules
+    review/rules.ts       the 23 deterministic rules
     review/engine.ts      runs rules over added lines, produces findings + real stats
     review/risk.ts        transparent triage score
     review/provider.ts    ReviewProvider interface (local engine now, remote AI later)
