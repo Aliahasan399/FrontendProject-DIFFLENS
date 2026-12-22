@@ -52,6 +52,11 @@ network requests are to the public GitHub REST API when a user imports a pull re
 4. **Workspace** (`WorkspacePage`): renders the record; all mutations (finding status, notes, bookmarks, checklist, review status) go through the store and are persisted. Expanding an unchanged region in the diff calls `loadFileContext`, which fetches the head file once per review and keeps it in memory for the session; the timeline tab lists the PR commits captured at import time, with a manual refresh action (GitHub imports only) that re-fetches the commit list; failures keep the stored list and surface an inline error.
 5. **Report**: `buildMarkdownReport` / `buildJsonReport` generate summaries from the stored record only.
 
+## Performance tooling
+
+- `src/lib/review/stress-fixtures.ts` builds deterministic synthetic pull requests (5 / 50 / 100 / 250 files and one 4000-line file) used by `scripts/perf-probe.mjs`; nothing leaves the browser.
+- `scripts/cross-browser.mjs`, `scripts/a11y-audit.mjs`, `scripts/keyboard-journey.mjs` and `scripts/responsive-shots.mjs` drive the production preview with Playwright.
+
 ## Key decisions
 
 - **Custom diff renderer over a code editor**: GitHub returns patch hunks, not full files.

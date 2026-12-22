@@ -20,6 +20,7 @@ function renderApp(initialPath = '/') {
 beforeAll(async () => {
   // Warm the lazy-loaded route chunks up front. On a busy machine the first
   // test otherwise pays the full on-demand transform cost inside its timeout.
+  // The transform of ten route modules can take longer than the 10s default.
   await Promise.all([
     import('../pages/DashboardPage'),
     import('../pages/ReviewsPage'),
@@ -32,7 +33,7 @@ beforeAll(async () => {
     import('../pages/SettingsPage'),
     import('../pages/HowItWorksPage'),
   ])
-})
+}, 30_000)
 
 beforeEach(() => {
   window.localStorage.clear()
@@ -45,6 +46,36 @@ describe('DiffLens app integration', () => {
     renderApp('/')
     expect(await screen.findByText('See the risk behind every change.', undefined, { timeout: 15000 })).toBeInTheDocument()
     expect(await screen.findByText('Nothing reviewed yet', undefined, { timeout: 15000 })).toBeInTheDocument()
+  })
+
+  it('opens the command palette with Ctrl+K, filters and activates an entry with the keyboard', async () => {
+    const user = userEvent.setup()
+    renderApp('/')
+    await screen.findByText('See the risk behind every change.')
+    await user.keyboard('{Control>}k{/Control}')
+    const input = await screen.findByRole('combobox', { name: /search/i })
+    await user.type(input, 'settings')
+    const option = await screen.findByRole('option', { name: /Settings/i })
+    expect(option).toHaveAttribute('aria-selected', 'true')
+    // Tab moves focus from the input to the highlighted option, Enter opens it.
+    await user.keyboard('{Tab}')
+    expect(option).toHaveFocus()
+    await user.keyboard('{Enter}')
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Settings' })).toBeInTheDocument())
+  })
+
+  it('renders the finding evidence region as a focusable scrollable element', async () => {
+    const user = userEvent.setup()
+    renderApp('/reviews/new')
+    await user.click(await screen.findByRole('tab', { name: /Demo library/i }))
+    await user.click(screen.getAllByRole('button', { name: /files/i })[0])
+    await screen.findByRole('heading', { name: /Checkout: apply coupon discounts/i })
+    await user.click(screen.getByRole('tab', { name: /Findings/i }))
+    const cards = await screen.findAllByRole('button', { name: /, (blocker|high|medium|low|info), in /i })
+    await user.click(cards[0])
+    const evidence = await screen.findByLabelText(/finding evidence/i)
+    expect(evidence).toHaveAttribute('tabindex', '0')
+    expect(evidence.tagName).toBe('PRE')
   })
 
   it('opens a demo PR from the demo library and lands in the workspace', async () => {

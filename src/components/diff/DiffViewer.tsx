@@ -380,7 +380,7 @@ export function DiffViewer({
     const label = `${count} unchanged line${count === 1 ? '' : 's'}`
     if (!gap.hasContent && !onLoadFileContext) {
       return (
-        <tr className="diff-gap-row">
+        <tr key={gap.key} className="diff-gap-row">
           <td colSpan={colSpan} className="diff-gap-cell">
             <span className="diff-gap-static">
               <UnfoldVertical size={11} aria-hidden style={{ verticalAlign: '-1px', marginRight: 5 }} />
@@ -391,7 +391,7 @@ export function DiffViewer({
       )
     }
     return (
-      <tr className="diff-gap-row">
+      <tr key={gap.key} className="diff-gap-row">
         <td colSpan={colSpan} className="diff-gap-cell">
           <button
             className="diff-gap-btn"
@@ -415,7 +415,7 @@ export function DiffViewer({
   }
 
   const renderGapNote = (note: string, colSpan: number) => (
-    <tr className="diff-gap-row">
+    <tr key={`gap-note-${note}`} className="diff-gap-row">
       <td colSpan={colSpan} className="diff-gap-cell"><span className="diff-gap-note">{note}</span></td>
     </tr>
   )

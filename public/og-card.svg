@@ -8,9 +8,9 @@
   <rect width="1200" height="630" fill="url(#bg)"/>
   <rect x="72" y="84" width="72" height="72" rx="16" fill="#161b22" stroke="#2a323d" stroke-width="2"/>
   <path d="M92 136V104h10v24h12v8H92z" fill="#4ade80"/>
-  <path d="M116 112h16M116 120h16" stroke="#e6edf3" stroke-width="4" stroke-linecap="round"/>
-  <circle cx="134" cy="112" r="3.5" fill="#4ade80"/>
-  <circle cx="134" cy="120" r="3.5" fill="#fbbf24"/>
+  <path d="M118 111h18M118 119h18" stroke="#e6edf3" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="122" cy="130" r="3.5" fill="#4ade80"/>
+  <circle cx="132" cy="130" r="3.5" fill="#fbbf24"/>
   <text x="168" y="134" font-family="Inter, Segoe UI, sans-serif" font-size="44" font-weight="700" fill="#e6edf3">Diff<tspan fill="#4ade80">Lens</tspan></text>
 
   <text x="72" y="268" font-family="Inter, Segoe UI, sans-serif" font-size="76" font-weight="700" fill="#e6edf3">See the risk behind</text>
@@ -19,14 +19,14 @@
   <text x="72" y="430" font-family="Inter, Segoe UI, sans-serif" font-size="28" fill="#bcc6d1">Interactive pull-request review workspace</text>
   <text x="72" y="468" font-family="Inter, Segoe UI, sans-serif" font-size="28" fill="#98a3b0">Custom diff parser · 23 deterministic rules · transparent risk score</text>
 
-  <g font-family="JetBrains Mono, Consolas, monospace" font-size="22">
-    <rect x="72" y="514" width="200" height="44" rx="22" fill="#14261c" stroke="#2f6b45"/>
-    <text x="172" y="543" text-anchor="middle" fill="#4ade80">23 local rules</text>
-    <rect x="288" y="514" width="200" height="44" rx="22" fill="#161b22" stroke="#2a323d"/>
-    <text x="388" y="543" text-anchor="middle" fill="#bcc6d1">95 tests</text>
-    <rect x="504" y="514" width="250" height="44" rx="22" fill="#161b22" stroke="#2a323d"/>
-    <text x="629" y="543" text-anchor="middle" fill="#bcc6d1">React 19 · TypeScript</text>
+  <g font-family="JetBrains Mono, Consolas, monospace" font-size="20">
+    <rect x="72" y="512" width="176" height="42" rx="21" fill="#14261c" stroke="#2f6b45"/>
+    <text x="160" y="540" text-anchor="middle" fill="#4ade80">23 local rules</text>
+    <rect x="264" y="512" width="128" height="42" rx="21" fill="#161b22" stroke="#2a323d"/>
+    <text x="328" y="540" text-anchor="middle" fill="#bcc6d1">95 tests</text>
+    <rect x="408" y="512" width="230" height="42" rx="21" fill="#161b22" stroke="#2a323d"/>
+    <text x="523" y="540" text-anchor="middle" fill="#bcc6d1">React 19 · TypeScript</text>
   </g>
 
-  <text x="1128" y="560" text-anchor="end" font-family="JetBrains Mono, Consolas, monospace" font-size="20" fill="#98a3b0">aliahasan399.github.io/FrontendProject-DIFFLENS</text>
+  <text x="1128" y="602" text-anchor="end" font-family="JetBrains Mono, Consolas, monospace" font-size="18" fill="#98a3b0">aliahasan399.github.io/FrontendProject-DIFFLENS</text>
 </svg>

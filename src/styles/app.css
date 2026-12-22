@@ -80,6 +80,28 @@ code, pre, kbd {
    App shell
    ========================================================================== */
 
+/* Visually hidden until focused; then pinned to the top-left corner. */
+.skip-link {
+  position: fixed;
+  left: var(--space-4);
+  top: -64px;
+  z-index: 200;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+/* Immediate (no transition) so the link is visible the moment it receives focus. */
+.skip-link:focus,
+.skip-link:focus-visible {
+  top: var(--space-3);
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
 .shell {
   display: flex;
   height: 100%;
@@ -1197,6 +1219,12 @@ code, pre, kbd {
   padding: var(--space-2) var(--space-3);
   overflow-x: auto;
   white-space: pre;
+  /* Long evidence lines scroll horizontally; keep the region reachable by
+     keyboard (WCAG 2.1.1) and give it a visible focus ring. */
+}
+.finding-evidence:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 .finding-suggestion {
   font-family: var(--font-mono);

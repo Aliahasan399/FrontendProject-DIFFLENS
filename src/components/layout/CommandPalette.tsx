@@ -49,8 +49,13 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
 
   useEffect(() => {
     if (!open) return undefined
+    // Remember the element that opened the palette so focus can return to it.
+    const trigger = document.activeElement
     const t = window.setTimeout(() => inputRef.current?.focus(), 0)
-    return () => window.clearTimeout(t)
+    return () => {
+      window.clearTimeout(t)
+      if (trigger instanceof HTMLElement && document.contains(trigger)) trigger.focus()
+    }
   }, [open])
 
   const entries = useMemo<PaletteEntry[]>(() => {
@@ -130,6 +135,13 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
             if (e.key === 'ArrowDown') { e.preventDefault(); setActive((a) => Math.min(filtered.length - 1, a + 1)) }
             if (e.key === 'ArrowUp') { e.preventDefault(); setActive((a) => Math.max(0, a - 1)) }
             if (e.key === 'Enter' && filtered[active]) { e.preventDefault(); choose(filtered[active]) }
+            // Move real focus to the highlighted option so the listbox is
+            // operable from the keyboard; focus returns to the input on blur
+            // only when the next target is not another option.
+            if (e.key === 'Tab') {
+              const option = e.currentTarget.closest('.dialog, [role="dialog"]')?.querySelector<HTMLElement>('[role="option"][aria-selected="true"]')
+              if (option) { e.preventDefault(); option.focus() }
+            }
           }}
           aria-label="Search"
           role="combobox"
@@ -138,7 +150,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
           aria-activedescendant={filtered[active] ? `palette-${filtered[active].id}` : undefined}
         />
       </div>
-      <ul id="palette-list" role="listbox" aria-label="Results" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+      <ul id="palette-list" role="listbox" aria-label="Results" style={{ listStyle: 'none', margin: 0, padding: 0, outline: 'none' }}>
         {filtered.length === 0 && <li className="muted small" style={{ padding: 'var(--space-3)' }}>No matches.</li>}
         {filtered.map((entry, index) => {
           const Icon = KIND_ICON[entry.kind]
@@ -147,9 +159,14 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
               key={entry.id}
               id={`palette-${entry.id}`}
               role="option"
+              tabIndex={-1}
               aria-selected={index === active}
               onMouseEnter={() => setActive(index)}
+              onMouseDown={(e) => e.preventDefault()}
               onClick={() => choose(entry)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(entry) }
+              }}
               style={{
                 display: 'flex', gap: 'var(--space-3)', alignItems: 'center',
                 padding: 'var(--space-2) var(--space-3)', borderRadius: 'var(--radius-sm)',

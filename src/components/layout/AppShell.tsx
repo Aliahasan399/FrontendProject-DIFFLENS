@@ -70,6 +70,17 @@ export function AppShell() {
 
   return (
     <div className="shell">
+      {/* Keyboard users can jump past the sidebar and top bar. */}
+      <a
+        className="skip-link"
+        href="#main-content"
+        onClick={(event) => {
+          event.preventDefault()
+          document.getElementById('main-content')?.focus()
+        }}
+      >
+        Skip to main content
+      </a>
       <aside className={`sidebar${collapsed ? ' collapsed' : ''}`} aria-label="Main navigation">
         <div className="sidebar-brand">
           <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden>

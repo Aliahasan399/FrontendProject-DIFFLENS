@@ -58,3 +58,16 @@ what it deliberately does not do.
 - Syntax highlighting is a per-line tokenizer for JS/TS/JSX/TSX, Python, JSON and CSS; other
   languages fall back to plain text.
 - Long lines wrap inside their cell (soft wrap) rather than scrolling horizontally.
+
+## Accessibility and scale notes (hardening phase)
+
+- axe-core runs clean for serious/critical issues on all routes, workspace tabs,
+  the command palette and both themes. One moderate rule remains: the dialog heading
+  is an h2 while content starts at h3 (heading-order) in the command palette and
+  finding detail.
+- Keyboard and screen-reader: keyboard operation is verified with a scripted
+  journey; screen-reader output has not been tested with NVDA or similar.
+- Very large single files render every diff row: a ~4800-line file takes 3-5 s to
+  open in split/unified view. Pull requests up to 250 files / ~7000 added lines
+  open in about a second. See docs/PRODUCTION-HARDENING.md for measurements.
+- Firefox and WebKit/Safari were not part of the recorded browser verification.

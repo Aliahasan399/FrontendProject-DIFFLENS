@@ -120,7 +120,7 @@ export function FindingDetail({
 
       <div>
         <div className="finding-section-label">Evidence</div>
-        <pre className="finding-evidence">{finding.evidence}</pre>
+        <pre className="finding-evidence" tabIndex={0} aria-label="Finding evidence">{finding.evidence}</pre>
       </div>
 
       <div>

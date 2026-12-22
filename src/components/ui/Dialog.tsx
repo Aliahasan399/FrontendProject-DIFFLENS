@@ -18,6 +18,12 @@ export function Dialog({ open, onClose, title, children, footer, width }: Dialog
   const titleId = useId()
   const dialogRef = useRef<HTMLDivElement>(null)
   const previouslyFocused = useRef<Element | null>(null)
+  // onClose is recreated on every parent render; read it through a ref so the
+  // focus effect below runs only when the dialog actually opens or closes.
+  const onCloseRef = useRef(onClose)
+  useEffect(() => {
+    onCloseRef.current = onClose
+  }, [onClose])
 
   useEffect(() => {
     if (!open) return
@@ -29,7 +35,11 @@ export function Dialog({ open, onClose, title, children, footer, width }: Dialog
     )
     focusable?.focus()
     return () => {
-      if (previouslyFocused.current instanceof HTMLElement) previouslyFocused.current.focus()
+      const previous = previouslyFocused.current
+      // If another modal (the command palette) opened on top, it owns focus
+      // restoration; otherwise return focus to the element that opened us.
+      const modalOpen = document.querySelector('[role="dialog"][aria-modal="true"]') !== null
+      if (!modalOpen && previous instanceof HTMLElement && document.contains(previous)) previous.focus()
     }
   }, [open])
 
@@ -38,7 +48,7 @@ export function Dialog({ open, onClose, title, children, footer, width }: Dialog
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.stopPropagation()
-        onClose()
+        onCloseRef.current()
       }
       if (event.key === 'Tab') {
         // Simple focus trap across the dialog's focusable elements.
@@ -63,7 +73,7 @@ export function Dialog({ open, onClose, title, children, footer, width }: Dialog
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [open, onClose])
+  }, [open])
 
   if (!open) return null
 
