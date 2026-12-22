@@ -941,11 +941,18 @@ code, pre, kbd {
 
 .diff-cell {
   padding: 0 8px 0 0;
-  white-space: pre;
   vertical-align: top;
   min-width: 0;
   overflow: hidden;
   text-overflow: clip;
+}
+/* Long lines wrap instead of being clipped mid-token, so the pane's full
+   content is readable at any width. Unified tables are auto-width; split
+   tables keep fixed 50% columns per pane, and wrapping applies to both. */
+.diff-cell .diff-code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 .diff-cell.empty-cell { background: color-mix(in srgb, var(--surface-2) 45%, transparent); }
 
@@ -1014,6 +1021,7 @@ code, pre, kbd {
 .diff-marker.active { outline: 1.5px solid var(--accent); opacity: 1; }
 
 .diff-code { white-space: pre; }
+.diff-cell .diff-code { white-space: pre-wrap; overflow-wrap: anywhere; }
 
 .line-add { background: var(--diff-add-bg); }
 .line-add .diff-lineno,
