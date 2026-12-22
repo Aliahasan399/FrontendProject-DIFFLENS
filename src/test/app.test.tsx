@@ -1,4 +1,4 @@
-import { describe, expect, it, beforeEach } from 'vitest'
+import { describe, expect, it, beforeAll, beforeEach } from 'vitest'
 import { configure, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
@@ -16,6 +16,23 @@ function renderApp(initialPath = '/') {
     </MemoryRouter>,
   )
 }
+
+beforeAll(async () => {
+  // Warm the lazy-loaded route chunks up front. On a busy machine the first
+  // test otherwise pays the full on-demand transform cost inside its timeout.
+  await Promise.all([
+    import('../pages/DashboardPage'),
+    import('../pages/ReviewsPage'),
+    import('../pages/ImportPage'),
+    import('../pages/WorkspacePage'),
+    import('../pages/QueuePage'),
+    import('../pages/HistoryPage'),
+    import('../pages/AnalyticsPage'),
+    import('../pages/SavedPage'),
+    import('../pages/SettingsPage'),
+    import('../pages/HowItWorksPage'),
+  ])
+})
 
 beforeEach(() => {
   window.localStorage.clear()
@@ -81,7 +98,7 @@ describe('DiffLens app integration', () => {
     renderApp('/reviews/new')
     const input = await screen.findByLabelText(/GitHub pull request URL/i)
     await user.type(input, 'https://github.com/owner/repo/issues/4')
-    const alerts = await screen.findAllByText(/Expected \"\/pull\/\"/); expect(alerts.length).toBeGreaterThan(0)
+    const alerts = await screen.findAllByText(/Expected "\/pull\/"/); expect(alerts.length).toBeGreaterThan(0)
     await user.click(screen.getByRole('button', { name: /Import pull request/i }))
     expect(await screen.findByRole('alert')).toHaveTextContent(/Check your input/i)
   })

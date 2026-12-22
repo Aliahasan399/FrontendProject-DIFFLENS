@@ -6,7 +6,7 @@ import type { DiffHunk, DiffLine } from '../../lib/diff/types'
 import { computeHunkGaps, gapToLines, type HunkGaps, type UnchangedGap } from '../../lib/diff/context'
 import { languageFromPath } from '../../lib/review/language'
 import { tokenizeLine } from './highlight'
-import { useToast } from '../ui/Toast'
+import { useToast } from '../ui/toast-context'
 
 const CONTEXT_LINES = 3
 
@@ -213,14 +213,6 @@ export function DiffViewer({
   const unifiedPane = useRef<HTMLDivElement>(null)
   const syncing = useRef(false)
   const findInput = useRef<HTMLInputElement>(null)
-
-  useEffect(() => {
-    setExpanded(new Set())
-    setFindQuery('')
-    setActiveMatch(0)
-    setContextError(null)
-    setContextLoading(false)
-  }, [file.filename])
 
   const findingByLine = useMemo(() => {
     const map = new Map<number, ReviewFinding[]>()

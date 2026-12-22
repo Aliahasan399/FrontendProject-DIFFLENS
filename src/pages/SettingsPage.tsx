@@ -2,7 +2,7 @@
 import { Download, RotateCcw, ShieldCheck, Trash2, Upload } from 'lucide-react'
 import { useSettingsStore } from '../state/settings'
 import { useReviewsStore } from '../state/reviews'
-import { useToast } from '../components/ui/Toast'
+import { useToast } from '../components/ui/toast-context'
 import { Dialog } from '../components/ui/Dialog'
 import {
   buildExport, clearAllStorage, loadReviews, parseImport, storageFootprintBytes,

@@ -1,4 +1,4 @@
-﻿import { useMemo } from 'react'
+﻿import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   ArrowRight, FileUp, GitPullRequest, History, Play, ShieldAlert, Sparkles, Timer,
@@ -38,12 +38,19 @@ export function DashboardPage() {
     }
   }, [list])
 
+  // Anchor "today" once per mount so render stays pure; the 14-day window
+  // is relative to when the dashboard was opened.
+  const [today] = useState(() => {
+    const d = new Date()
+    d.setHours(0, 0, 0, 0)
+    return d
+  })
+
   const activitySeries = useMemo(() => {
     const days = 14
     const out: { day: string; reviews: number; findings: number }[] = []
     for (let i = days - 1; i >= 0; i -= 1) {
-      const date = new Date()
-      date.setHours(0, 0, 0, 0)
+      const date = new Date(today)
       date.setDate(date.getDate() - i)
       const next = new Date(date)
       next.setDate(next.getDate() + 1)
@@ -58,7 +65,7 @@ export function DashboardPage() {
       })
     }
     return out
-  }, [list])
+  }, [list, today])
 
   const severitySeries = useMemo(
     () => SEVERITY_ORDER.map((severity) => ({ severity, count: list.flatMap((r) => r.findings).filter((f) => f.severity === severity).length })),

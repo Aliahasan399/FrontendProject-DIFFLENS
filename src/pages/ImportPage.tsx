@@ -8,7 +8,7 @@ import { fetchPullRequest, fetchRateLimit, GitHubError, GITHUB_UNAUTHENTICATED_L
 import { parseGitHubPrUrl, validateManualInput } from '../lib/github/url'
 import { DEMO_PULL_REQUESTS } from '../data/demo-prs'
 import { useReviewsStore } from '../state/reviews'
-import { useToast } from '../components/ui/Toast'
+import { useToast } from '../components/ui/toast-context'
 import { parseUnifiedDiff } from '../lib/diff/parse'
 import { formatDate, relativeTime } from '../lib/format'
 

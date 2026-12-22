@@ -175,7 +175,7 @@ describe('fetchFileContent', () => {
         type: 'file',
         encoding: 'base64',
         size: content.length,
-        content: Buffer.from(content, 'utf8').toString('base64'),
+        content: btoa(content),
       }),
     }))
     expect(await fetchFileContent('o', 'r', 'src/x.ts', 'main')).toBe(content)

@@ -2,7 +2,7 @@ import { AlertCircle, Bookmark, CheckCircle2, ChevronDown, ChevronUp, Copy, EyeO
 import { useState } from 'react'
 import type { FindingStatus, ReviewFinding } from '../../lib/types'
 import { SeverityBadge } from '../ui/bits'
-import { useToast } from '../ui/Toast'
+import { useToast } from '../ui/toast-context'
 
 export function FindingCard({
   finding,

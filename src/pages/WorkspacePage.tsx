@@ -16,7 +16,7 @@ import { FileExplorer } from '../components/diff/FileExplorer'
 import { DiffViewer } from '../components/diff/DiffViewer'
 import { FindingCard, FindingDetail, FindingStatusNote } from '../components/findings/FindingViews'
 import { EmptyState, SeverityBadge } from '../components/ui/bits'
-import { useToast } from '../components/ui/Toast'
+import { useToast } from '../components/ui/toast-context'
 import { Dialog } from '../components/ui/Dialog'
 import type { FindingCategory, FindingSeverity, ReviewFinding } from '../lib/types'
 
@@ -72,7 +72,11 @@ export function WorkspacePage() {
   const [commitsError, setCommitsError] = useState<string | null>(null)
   const isNarrow = useMediaQuery('(max-width: 640px)')
 
-  useEffect(() => {
+  // Reset the view when the review changes. Done during render (the
+  // adjust-state-on-prop-change pattern) rather than in an effect.
+  const [prevReviewId, setPrevReviewId] = useState(decodedId)
+  if (prevReviewId !== decodedId) {
+    setPrevReviewId(decodedId)
     setTab('overview')
     setActiveFile(null)
     setSelectedFindingId(null)
@@ -83,11 +87,15 @@ export function WorkspacePage() {
     setFocusMode(false)
     setShowLeft(true)
     setShowRight(true)
-  }, [decodedId])
+  }
 
-  useEffect(() => {
-    const fileParam = searchParams.get('file')
-    const findingParam = searchParams.get('finding')
+  // Deep links (?file= / ?finding=): apply during render, then strip the params.
+  const fileParam = searchParams.get('file')
+  const findingParam = searchParams.get('finding')
+  const paramKey = `${fileParam ?? ''}|${findingParam ?? ''}`
+  const [appliedParamKey, setAppliedParamKey] = useState('')
+  if (paramKey !== appliedParamKey) {
+    setAppliedParamKey(paramKey)
     if (fileParam) {
       setActiveFile(fileParam)
       setTab('files')
@@ -96,7 +104,12 @@ export function WorkspacePage() {
       setSelectedFindingId(findingParam)
       setTab('files')
     }
-    if (fileParam || findingParam) setSearchParams({}, { replace: true })
+  }
+
+  useEffect(() => {
+    if (searchParams.get('file') || searchParams.get('finding')) {
+      setSearchParams({}, { replace: true })
+    }
   }, [searchParams, setSearchParams])
 
   const EMPTY_FINDINGS: ReviewFinding[] = []

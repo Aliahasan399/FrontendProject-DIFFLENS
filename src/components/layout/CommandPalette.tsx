@@ -36,12 +36,21 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
   const reviews = useReviewsStore((s) => s.reviews)
   const inputRef = useRef<HTMLInputElement>(null)
 
-  useEffect(() => {
+  // Reset the search state whenever the palette is (re)opened and whenever the
+  // query changes — adjust-during-render instead of effects.
+  const [wasOpen, setWasOpen] = useState(open)
+  if (open !== wasOpen) {
+    setWasOpen(open)
     if (open) {
       setQuery('')
       setActive(0)
-      window.setTimeout(() => inputRef.current?.focus(), 0)
     }
+  }
+
+  useEffect(() => {
+    if (!open) return undefined
+    const t = window.setTimeout(() => inputRef.current?.focus(), 0)
+    return () => window.clearTimeout(t)
   }, [open])
 
   const entries = useMemo<PaletteEntry[]>(() => {
@@ -97,7 +106,11 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
       .slice(0, 12)
   }, [entries, query])
 
-  useEffect(() => setActive(0), [query])
+  const [prevQuery, setPrevQuery] = useState(query)
+  if (prevQuery !== query) {
+    setPrevQuery(query)
+    setActive(0)
+  }
 
   const choose = (entry: PaletteEntry) => {
     onClose()
